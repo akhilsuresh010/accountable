@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C · Dashboard · Accountable</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Variant C: slim icon rail, dense analytical grid */
+  .app { display: grid; grid-template-columns: 72px 1fr; min-height: 100vh; }
+  .rail { background: var(--midnight); display: flex; flex-direction: column; align-items: center; padding: 18px 0; gap: 8px; }
+  .rail .me { position: sticky; bottom: 18px; }
+  .rail .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--sea-green); display: grid; place-items: center; font: 700 18px var(--font-serif); color: var(--midnight); margin-bottom: 18px; }
+  .rail a { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; color: var(--sea-mist); position: relative; }
+  .rail a:hover { background: rgba(255,255,255,.08); }
+  .rail a.on { background: rgba(6,214,160,.18); color: #7df0cf; }
+  .rail .me { margin-top: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--marigold); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+
+  main { padding: 20px 24px 32px; }
+  .head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  h1 { font-size: 24px; line-height: 32px; margin: 0; font-weight: 600; letter-spacing: -.015em; }
+  .head .date { color: var(--muted); font-size: 13px; }
+  .head .right { margin-left: auto; display: flex; gap: 8px; }
+
+  .g { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  .tall { grid-row: span 2; }
+  .card { padding: 16px 18px; }
+  .ch { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  h2 { font-size: 14px; line-height: 20px; margin: 0; font-weight: 600; }
+  .sub { font-size: 12px; color: var(--muted); }
+
+  .kpi { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+  .kpi .l { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .kpi .v { font: 600 24px/32px var(--font-mono); letter-spacing: -.02em; margin-top: 4px; }
+  .kpi .d { font-size: 12px; margin-top: 2px; }
+  .up { color: var(--sea-green-text); font-weight: 600; }
+  .bad { color: var(--raspberry-text); font-weight: 600; }
+
+  .pb { display: grid; grid-template-columns: 104px 1fr 112px; gap: 10px; align-items: center; font-size: 12px; padding: 18px 0; }
+  .pb .trk { position: relative; height: 18px; border-radius: 4px; background: var(--page); }
+  .pb .val, .pb .exp { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .pb .val { opacity: .35; }
+  .pb .mono { text-align: right; font-size: 12px; }
+  .key { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--midnight); vertical-align: -1px; margin-right: 4px; }
+  .key i.l { opacity: .3; }
+
+  .fu { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; align-items: center; }
+  .fu + .fu { box-shadow: 0 -1px 0 var(--faint); }
+  .fu .t { font-weight: 500; font-size: 13px; line-height: 18px; display: flex; gap: 6px; align-items: center; }
+  .fu .r { font-size: 12px; color: var(--muted); grid-column: 1; }
+  .fu .due { font: 600 11px var(--font-mono); grid-row: 1; grid-column: 2; text-align: right; }
+  .fu .btn { grid-column: 2; grid-row: 2; justify-self: end; }
+  .gh { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 12px; display: flex; justify-content: space-between; }
+  .gh.over { color: var(--raspberry-text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; padding: 8px 10px; }
+  td { padding: 9px 10px; }
+  tbody tr:nth-child(odd) td { background: rgba(7,59,76,.025); }
+  tbody tr td:first-child { border-radius: 8px 0 0 8px; } tbody tr td:last-child { border-radius: 0 8px 8px 0; }
+  td .ty { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail"></nav>
+  <main>
+    <div class="head">
+      <h1>Dashboard</h1><span class="date">Tuesday, 1 December 2026 · last 12 months</span>
+      <div class="right"><button class="btn btn-plain" id="logBtn"></button><button class="btn btn-primary" id="addBtn"></button></div>
+    </div>
+
+    <div class="g" style="margin-bottom:16px" id="kpis"></div>
+
+    <div class="g" style="margin-bottom:16px">
+      <section class="panel card c8">
+        <div class="ch"><h2>Revenue won by month</h2><span class="sub">US dollars · <span class="mono" id="revTotal"></span> in 12 months</span></div>
+        <div id="line"></div>
+      </section>
+      <section class="panel card c4 tall">
+        <div class="ch"><h2>Follow-ups</h2><a href="#" style="font-size:12px">All tasks</a></div>
+        <div id="fus"></div>
+      </section>
+      <section class="panel card c4">
+        <div class="ch"><h2>Deals won by month</h2><span class="mono sub" id="wonTotal"></span></div>
+        <div id="bars"></div>
+      </section>
+      <section class="panel card c4">
+        <div class="ch"><h2>Open pipeline</h2><a href="c-pipeline.html" style="font-size:12px">Board</a></div>
+        <div id="pbars" style="margin-top:6px"></div>
+        <div class="key"><span><i class="l"></i>Value</span><span><i></i>Expected revenue</span></div>
+      </section>
+    </div>
+
+    <div class="g">
+      <section class="panel card c5">
+        <div class="ch"><h2>Sales funnel</h2><span class="sub">Value that reached each stage</span></div>
+        <div id="funnel"></div>
+      </section>
+      <section class="panel card c7">
+        <div class="ch"><h2>Recent activity</h2><a href="#" style="font-size:12px">See all</a></div>
+        <table><thead><tr><th>Type</th><th>What happened</th><th>Record</th><th style="text-align:right">When</th></tr></thead><tbody id="recent"></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+  rail.innerHTML = `<div class="logo">A</div>` + [['dashboard','Dashboard','c-dashboard.html'],['pipeline','Pipeline','c-pipeline.html'],['deals','Deals','#'],['contacts','Contacts','#'],['orgs','Organizations','#']]
+    .map(([i,l,h]) => `<a href="${h}" class="${l==='Dashboard'?'on':''}" title="${l}" aria-label="${l}">${icon(i,20)}</a>`).join('') + `<span class="me">JM</span>`;
+  logBtn.innerHTML = icon('note',16) + ' Log activity';
+  addBtn.innerHTML = icon('plus',16) + ' Add deal';
+
+  const openS = STAGES.filter(s => s.open);
+  const mini = `<div style="display:flex;gap:2px;width:110px;height:10px;border-radius:5px;overflow:hidden;margin-bottom:8px">${openS.map(s => `<div style="flex:${stageTotals(s.key).value};background:${s.color}"></div>`).join('')}</div>`;
+  kpis.innerHTML = [
+    ['Open pipeline', usd(FIG.openValue), `<span class="muted">${FIG.openCount} open deals</span>`, mini],
+    ['Expected revenue', usd(FIG.expected), `<span class="muted">${Math.round(FIG.expected/FIG.openValue*100)}% of open value</span>`, ''],
+    ['Won this month', usd(FIG.wonThisMonth), `<span class="muted">${FIG.wonThisMonthCount} deals so far · Nov ${usd(WON_REVENUE[10])}</span>`, sparkline(WON_REVENUE, '#05B386')],
+    ['Overdue follow-ups', FIG.overdue, `<span class="bad">${FIG.lateCount} deals late</span> <span class="muted">past close date</span>`, ''],
+  ].map(([l,v,d,sp]) => `<section class="panel card c3 kpi"><div><div class="l">${l}</div><div class="v ${l.startsWith('Overdue')?'bad':''}">${v}</div><div class="d">${d}</div></div><div>${sp}</div></section>`).join('');
+
+  revTotal.textContent = usd(WON_REVENUE.reduce((a,b)=>a+b));
+  lineChart(line, { values: WON_REVENUE, labels: MONTH_LABELS_12, tipLabels: MONTH_TIPS, color: '#06D6A0', colorLine: '#05B386', height: 236, fmt: usd, extra: (i) => WON_COUNT[i] + ' deals', label: 'Revenue won by month' });
+  wonTotal.textContent = WON_COUNT.reduce((a,b)=>a+b) + ' deals';
+  barChart(bars, { values: WON_COUNT, labels: MONTHS.map(m=>m[0]), tipLabels: MONTH_TIPS, color: '#FFC145', height: 270, fmt: (v) => v + ' deals won', label: 'Deals won by month' });
+
+  const open = STAGES.filter(s => s.open), mx = Math.max(...open.map(s => stageTotals(s.key).value));
+  pbars.innerHTML = open.map(s => { const t = stageTotals(s.key); return `<div class="pb"><span><span class="dot" style="background:${s.color}"></span> ${s.name} <span class="muted">${t.count}</span></span>
+    <div class="trk"><div class="val" style="width:${t.value/mx*100}%;background:${s.color}"></div><div class="exp" style="width:${t.expected/mx*100}%;background:${s.color}"></div></div>
+    <span class="mono">${usdShort(t.value)} <span class="muted">/ ${usdShort(t.expected)}</span></span></div>`; }).join('');
+
+  let grp = '';
+  fus.innerHTML = FOLLOW_UPS.map(f => {
+    const n = FOLLOW_UPS.filter(x => x.group === f.group).length;
+    const h = f.group !== grp ? `<div class="gh ${f.group==='Overdue'?'over':''}"><span>${f.group}</span><span>${n}</span></div>` : ''; grp = f.group;
+    return h + `<div class="fu"><div class="t">${icon(f.type,14)} ${f.text}</div><span class="due ${f.group==='Overdue'?'bad':'muted'}">${dueLabel(f.due)}</span>
+      <div class="r"><a href="#">${f.record}</a></div><button class="btn btn-plain btn-small" aria-label="Mark done">${icon('check',13)} Done</button></div>`; }).join('');
+
+  // Funnel as centred trapezoids in SVG.
+  (function () {
+    const el = funnel, W = el.clientWidth, rowH = 50, gap = 6, H = FUNNEL.length * (rowH + gap), cx = W * 0.42, maxW = W * 0.74;
+    const cols = ['#118AB2','#FFC145','#F78C6B','#6A8993','#06D6A0'];
+    let s = `<svg width="${W}" height="${H + 6}" role="img" aria-label="Sales funnel">`;
+    FUNNEL.forEach((f, i) => {
+      const w1 = maxW * f.value / FUNNEL[0].value, w2 = maxW * (FUNNEL[i+1] || f).value / FUNNEL[0].value, y = i * (rowH + gap);
+      s += `<path d="M${cx-w1/2},${y} H${cx+w1/2} L${cx+w2/2},${y+rowH} H${cx-w2/2} Z" fill="${cols[i]}" rx="4"/>`;
+      s += `<text x="${cx}" y="${y+rowH/2+4}" text-anchor="middle" font-size="12" font-weight="600" fill="#073B4C">${f.stage}</text>`;
+      s += `<text x="${W}" y="${y+rowH/2-2}" text-anchor="end" font-size="12" font-weight="600" fill="#073B4C" font-family="JetBrains Mono">${usd(f.value)}</text>`;
+      if (i) s += `<text x="${W}" y="${y+rowH/2+13}" text-anchor="end" font-size="11" fill="rgba(7,59,76,.62)">${Math.round(f.value/FUNNEL[i-1].value*100)}% of ${FUNNEL[i-1].stage}</text>`;
+    });
+    el.innerHTML = s + '</svg>';
+  })();
+
+  recent.innerHTML = RECENT.map(r => `<tr><td><span class="ty">${icon(r.type,14)} ${r.type==='stage'?'Stage':r.type[0].toUpperCase()+r.type.slice(1)}</span></td>
+    <td>${r.type==='stage' ? `Moved from ${r.from} to ${r.to}` : r.text}</td><td><a href="#">${r.record}</a></td><td class="muted" style="text-align:right;white-space:nowrap">${r.when}</td></tr>`).join('');
+</script>
+</body>
+</html>

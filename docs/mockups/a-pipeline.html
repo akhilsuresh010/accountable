@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A · Pipeline · Accountable</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Variant A: classic sidebar, the board described in spec.md 3.7 */
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .side { background: var(--panel); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--midnight); display: grid; place-items: center; }
+  .mark i { width: 12px; height: 12px; border-radius: 3px; background: var(--sea-green); display: block; transform: rotate(45deg); }
+  .nav a { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: var(--r-ctrl); color: var(--muted); font-weight: 500; }
+  .nav a:hover { background: var(--page); text-decoration: none; color: var(--midnight); }
+  .nav a.on { background: #d9f7ee; color: var(--midnight); font-weight: 600; }
+  .side .foot { margin-top: auto; padding: 12px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--marigold); color: var(--midnight); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+
+  main { padding: 28px 32px 40px; min-width: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 24px; }
+  h1 { font-size: 28px; line-height: 36px; margin: 0; font-weight: 600; letter-spacing: -.015em; }
+  .totals { display: flex; gap: 12px; margin-left: auto; }
+  .tot { background: var(--panel); border-radius: var(--r-panel); box-shadow: var(--shadow); padding: 8px 16px; }
+  .tot .l { font-size: 12px; color: var(--muted); line-height: 16px; }
+  .tot .v { font: 600 18px/26px var(--font-mono); }
+
+  .board { display: grid; grid-template-columns: repeat(5, minmax(208px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+  .col { background: rgba(7,59,76,.04); border-radius: var(--r-panel); padding: 12px; min-height: 720px; }
+  .closedstack { display: flex; flex-direction: column; gap: 16px; }
+  .closedstack .col { min-height: 0; }
+  .col.drop { background: rgba(6,214,160,.12); }
+  .ch { padding: 4px 4px 12px; }
+  .ch-top { display: flex; align-items: center; gap: 8px; }
+  .ch-top b { font-weight: 600; }
+  .ch-top .n { font: 500 12px var(--font-mono); color: var(--muted); background: var(--panel); border-radius: 999px; padding: 1px 8px; }
+  .ch-top .add { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; border: 0; background: var(--panel); color: var(--midnight); display: grid; place-items: center; cursor: pointer; }
+  .ch-fig { display: grid; grid-template-columns: 1fr 1fr; font-size: 12px; line-height: 16px; margin-top: 8px; color: var(--muted); }
+  .ch-fig .mono { display: block; font-size: 13px; line-height: 20px; }
+  .ch-fig .mono { color: var(--midnight); font-weight: 600; }
+
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .dcard { background: var(--panel); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 12px 14px; cursor: grab; position: relative; }
+  .dcard .nm { font-weight: 600; line-height: 20px; }
+  .dcard .org { font-size: 12px; color: var(--muted); line-height: 18px; }
+  .dcard .val { font: 600 16px/24px var(--font-mono); margin-top: 8px; }
+  .dcard .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .dcard .meta .late { color: var(--raspberry-text); font-weight: 600; }
+  .dcard.lifted { transform: rotate(2deg); box-shadow: var(--shadow-lift); position: absolute; width: calc(100% - 24px); z-index: 5; }
+  .ghost { height: 104px; border-radius: var(--r-card); border: 2px dashed rgba(6,214,160,.7); background: rgba(255,255,255,.5); }
+  .closed .dcard { box-shadow: none; }
+  .closed .dcard { padding: 10px 12px; }
+  .closed .dcard .val { font-size: 14px; line-height: 20px; margin-top: 4px; }
+  .closed .dcard .meta { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"><i></i></span>Accountable</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot"><span class="avatar">JM</span>Jordan Miles</div>
+  </aside>
+  <main>
+    <div class="head">
+      <h1>Pipeline</h1>
+      <div class="totals" id="totals"></div>
+      <button class="btn btn-primary" id="addBtn"></button>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+  addBtn.innerHTML = icon('plus', 16) + ' Add deal';
+  const navItems = [['dashboard','Dashboard','a-dashboard.html'],['pipeline','Pipeline','a-pipeline.html'],['deals','Deals','#'],['contacts','Contacts','#'],['orgs','Organizations','#']];
+  nav.innerHTML = navItems.map(([i,l,h]) => `<a href="${h}" class="${l==='Pipeline'?'on':''}">${icon(i)}${l}</a>`).join('');
+  totals.innerHTML = `<div class="tot"><div class="l">Open value · ${FIG.openCount} deals</div><div class="v">${usd(FIG.openValue)}</div></div>
+    <div class="tot"><div class="l">Expected revenue</div><div class="v">${usd(FIG.expected)}</div></div>`;
+
+  // The mockup shows one card mid-drag from Proposal into Negotiation.
+  const html = STAGES.map(s => {
+    const t = stageTotals(s.key), ds = DEALS.filter(d => d.stage === s.key);
+    const cards = ds.map((d, i) => {
+      const meta = s.open
+        ? `<span>${d.prob}% · <span class="mono">${usd(d.value*d.prob/100)}</span></span><span class="${d.late?'late':''}">${shortDate(d.close)}</span>`
+        : `<span>${s.name} ${shortDate(d.close)}</span>`;
+      const lifted = d.name === 'Managed IT contract';
+      return (s.key === 'negotiation' && i === 1 ? '<div class="ghost"></div>' : '') +
+        `<div class="dcard ${lifted ? 'lifted' : ''}" ${lifted ? 'style="top:330px;left:150px"' : ''}>
+          <div style="display:flex;justify-content:space-between;gap:8px"><div class="nm">${d.name}</div>${d.late ? '<span class="badge badge-late">Late</span>' : ''}</div>
+          <div class="org">${d.org}</div><div class="val">${usd(d.value)}</div><div class="meta">${meta}</div></div>`;
+    }).join('');
+    return `<section class="col ${s.open?'':'closed'} ${s.key==='negotiation'?'drop':''}" style="position:relative">
+      <div class="ch"><div class="ch-top"><span class="dot" style="background:${s.color}"></span><b>${s.name}</b><span class="n">${t.count}</span>
+        <button class="add" aria-label="Add deal in ${s.name}">${icon('plus',16)}</button></div>
+        <div class="ch-fig"><span>Value <span class="mono">${usd(t.value)}</span></span>${s.open ? `<span>Expected <span class="mono">${usd(t.expected)}</span></span>` : ''}</div></div>
+      <div class="cards">${cards}</div></section>`;
+  });
+  // Won and Lost share the last column, stacked, so the whole board fits a laptop screen.
+  board.innerHTML = html.slice(0, 4).join('') + `<div class="closedstack">${html[4]}${html[5]}</div>`;
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 This spec turns `docs/intent.md` into requirements and a design that can be built and tested. The intent says what and why. This spec says how. If the two disagree, the intent wins, and this spec gets fixed.
 
-The stack is the one in `docs/TECH_STACK.md`. The look follows the brand (`.claude/skills/brand`).
+The stack is the one in `docs/TECH_STACK.md`. The look follows the brand (`.claude/skills/brand`). The chosen design is mockup B: [`docs/mockups/b-dashboard.html`](mockups/b-dashboard.html) and [`docs/mockups/b-pipeline.html`](mockups/b-pipeline.html), with screenshots beside them. Where this spec and the mockup differ, this spec wins.
 
 ---
 
@@ -88,6 +88,8 @@ Columns:
 | R-PIPE-5 | The board header shows the total value and expected revenue of all open deals. Each column header shows its own count, total value and expected revenue. |
 | R-PIPE-6 | Totals change as soon as a card is dropped, without waiting for the server. If the server refuses the move, the card goes back and an error message shows. |
 | R-PIPE-7 | Each column has an "Add deal" button that opens the deal form with that stage already chosen. The new card appears at the top of the column. |
+| R-PIPE-8 | A filter box above the board hides the cards whose name, organization and main contact don't match. The totals still count every deal. |
+| R-PIPE-9 | Won and Lost are folded into narrow columns that show their count and value. A card dropped on one moves the deal to that stage. Clicking a folded column opens a panel listing its deals, from which a deal can be opened or dragged back onto an open column. |
 
 ### 1.7 Activities and follow-ups
 
@@ -107,7 +109,7 @@ Columns:
 | R-DASH-3 | A pipeline visual: value and count of open deals in each open stage. |
 | R-DASH-4 | A sales funnel: for each stage from New to Won, the total value of deals that reached that stage or a later one. A deal's furthest stage is the latest stage it has been in, taken from its current stage and its stage changes. Lost deals count up to the furthest open stage they reached. |
 | R-DASH-5 | Recent activity: the 10 latest activities and stage changes across all records, each linked to its record. |
-| R-DASH-6 | Follow-ups: overdue tasks first (oldest first), then due today, then the next 14 days, each with a "Done" action and a link to its record. |
+| R-DASH-6 | Follow-ups, in two views: "Due now" (overdue tasks, oldest first, then those due today) and "Coming up" (the next 14 days), each with a count. Each task can be marked done and links to its record. |
 | R-DASH-7 | Every figure is worked out from the current data each time the dashboard loads. |
 
 ### 1.9 Sample data
@@ -315,25 +317,26 @@ White text on Cerulean or Raspberry fills is only used at 18.66 px bold or large
 
 ### 3.3 App shell
 
-- A left sidebar, 232 px wide, on the white panel colour: the Accountable wordmark at the top, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon (Lucide icons). The current section has a Sea Green tint behind it and Midnight text.
-- The main area sits on the page background with a page header (title on the left, the page's main action on the right) and the content below in panels.
-- Maximum content width 1440 px. Below 1280 px the layout still works, but isn't tuned.
+- A white top bar, 64 px high, with a soft shadow and no outline: the Accountable wordmark (a Sea Green circle with a Midnight dot) on the left, then the sections as text tabs: Dashboard, Pipeline, Deals, Contacts, Organizations. The current tab has Midnight semibold text and a 3 px rounded Sea Green bar beneath it; the others are muted.
+- The top bar stays in place when the page scrolls.
+- Content sits on the page background, centred, at most 1376 px wide with 32 px side padding. Each page has a header (title on the left, the page's main action on the right) and its content below in panels.
+- Below 1280 px the layout still works, but isn't tuned.
+- The mockup's global search box and user avatar in the top bar are not in the MVP: there's no cross-record search in the intent and no user accounts.
 
 ### 3.4 Dashboard
 
 Layout from top to bottom:
 
-1. **Header**: "Dashboard" and, beneath it in Instrument Serif, a short line with today's date, such as "Tuesday, 1 December".
-2. **Headline figures**: four tiles in a row — Open pipeline, Expected revenue, Won this month, Overdue follow-ups. Each shows the figure in JetBrains Mono and a small line of context ("from 21 open deals", "4 deals"). The overdue tile turns its figure Raspberry when it isn't zero, and links to the follow-ups panel.
-3. **Charts row** (two panels, 2:1 width):
-   - *Revenue won*: a line chart over 12 months, Sea Green line with a soft area fill, month labels on the x-axis, dollar amounts on the y-axis, a tooltip with the month, revenue and number of deals.
-   - *Deals won*: a bar chart of deals won per month, Marigold bars with rounded tops.
-4. **Pipeline row** (two panels, 1:1):
-   - *Open pipeline*: one horizontal bar per open stage in its stage colour, the length showing its value, labelled with count, value and expected revenue. Clicking a bar opens the Pipeline page.
-   - *Sales funnel*: stages New to Won as a narrowing funnel (stacked centred bars), each labelled with value and the percentage that reached the next stage.
-5. **Activity row** (two panels, 1:1):
-   - *Follow-ups*: grouped as Overdue, Today and Coming up. Each row has the type icon, description, linked record, the due date (Raspberry text when overdue) and a "Mark done" button.
-   - *Recent activity*: the 10 latest entries with type icon, description or "Moved from X to Y", the record name as a link, and when.
+1. **Hero panel**, full width, split into two:
+   - *Left, 400 px, Midnight background*: today's date in Sea Mist ("Tuesday, 1 December 2026"), then one summary sentence in Instrument Serif at 32 px, with its key phrase in italic Sea Green, such as "Two deals won today. *Three follow-ups* need you." The sentence is built from the data: deals won today and tasks due now, or "Nothing due today." when there are none. Below it, the four headline figures in a 2 × 2 grid: Open pipeline, Expected revenue, Won this month, Overdue follow-ups. Each has a Sea Mist label, the figure in white JetBrains Mono, and a line of context ("19 open deals", "value × probability of close", "2 deals", "4 deals running late"). The overdue figure is light Raspberry (`#FF8EA8`, which passes on Midnight) when it isn't zero.
+   - *Right, white*: "Revenue won", a subtitle "By month, last 12 months, in US dollars", the 12-month total in large JetBrains Mono on the right, and a line chart below: Sea Green line with a soft fade fill, dollar axis on the left, month labels below, a dot on the latest month, and a crosshair tooltip with the month, revenue and number of deals.
+2. **Three panels in a row**, equal width:
+   - *Deals won*: a bar chart of deals won per month, Marigold bars with rounded tops, the 12-month total in the corner.
+   - *Open pipeline*: one stacked horizontal bar, 40 px high, split by open stage in stage colours, each segment's length its share of open value, with 2 px gaps. Below it, a legend table: stage colour, name and count, value, expected revenue. A "View board" link opens the Pipeline page.
+   - *Sales funnel*: stages New to Won as vertical bars of decreasing height in stage colours, each topped with its value (short form, such as `$1.6M`), the stage name below, and the percentage that reached it from the stage before.
+3. **Two panels in a row**, 3:2:
+   - *Follow-ups*: a segmented switch, "Due now · 5" and "Coming up · 3" (R-DASH-6). Each row has a checkbox to mark it done, the description, the type icon with the linked record, and a due pill on the right: Raspberry tint for "5 days overdue", Marigold tint for "Today", neutral for a date.
+   - *Recent activity*: a vertical feed with a thin connecting line. Each entry has a round type icon, the text, and below it the record as a link and when. Stage changes read "Moved from [Negotiation] to [Won]", with the stages as badges.
 
 Charts follow the `dataviz` skill: light gridlines, no chart borders, direct labels where they fit, and tooltips that work with the keyboard.
 
@@ -355,12 +358,13 @@ Charts follow the `dataviz` skill: light gridlines, no chart borders, direct lab
 
 ### 3.7 Pipeline
 
-- Page header: "Pipeline", the open total value and expected revenue as two figures, and an "Add deal" button.
-- Six columns side by side, each 272 px wide, on the page background; the board scrolls sideways if the window is narrow.
-- Column header: a small dot in the stage colour, the stage name, the count, then the column's total value and expected revenue. An "Add deal" icon button sits at the right of the header.
-- Cards: white, rounded, with the deal name (semibold), organization (muted), value (JetBrains Mono) and a row with probability and close date. Late cards show a Raspberry "Late" badge and their close date in Raspberry text.
-- Dragging: the card lifts with a stronger shadow, a placeholder shows where it will land, and columns highlight as it passes over them. On drop, the card stays where it was dropped and the totals update at once.
-- Won and Lost columns are a little quieter (their cards show the close date as "Won 3 Nov" or "Lost 3 Nov").
+- **Page header**: "Pipeline" on the left; on the right, the card filter box (R-PIPE-8) and the "Add deal" button.
+- **Summary panel**, full width: open value with the count of open deals, expected revenue, both in JetBrains Mono, and a 14 px stacked bar of open value by stage in stage colours, labelled underneath with each stage's name and share ("Proposal 32%").
+- **Board**: four open columns of equal width, then Won and Lost as folded columns 76 px wide (R-PIPE-9). Everything fits on a 1440 px screen with no sideways scrolling.
+- **Column header**: a white panel above the cards with a dot in the stage colour, the stage name, the count, and an "Add deal" icon button; then "Value $268,000" and "Expected $142,800" on one line; then a thin meter in the stage colour showing the column's value against the largest column's.
+- **Cards**: white, rounded, soft shadow. Deal name (semibold) with a Raspberry "Late" badge when late; the value in JetBrains Mono; a row with the main contact's initials in a small coloured circle, then "Contact · Organization" in muted text; a footer with a probability meter and percentage on the left and a calendar icon with the close date on the right (Raspberry text when late). A card with no main contact leaves out the initials.
+- **Folded Won and Lost columns**: white, full height, with the stage dot, the count in a pill, the stage name and value written vertically, and "Drop to mark won" or "Drop to mark lost" at the bottom. They highlight in their stage colour when a card is dragged over them.
+- **Dragging**: the card lifts with a stronger shadow and a slight tilt, a placeholder shows where it will land, and the column under it gets a Sea Green tint. On drop, the card stays where it was dropped and the summary panel and column headers update at once.
 
 ### 3.8 Dialogs, messages and states
 

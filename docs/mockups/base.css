@@ -1,0 +1,71 @@
+/* Brand tokens shared by all Accountable mockups (see docs/spec.md, section 3.1). */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --muted: rgba(7, 59, 76, 0.65);
+  --faint: rgba(7, 59, 76, 0.08);
+
+  --sea-green-text: #037a5b;
+  --marigold-text: #8a5a00;
+  --coral-text: #b4492a;
+  --cerulean-text: #0e7395;
+  --raspberry-text: #c42850;
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --r-panel: 12px;
+  --r-card: 10px;
+  --r-ctrl: 8px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.06);
+  --shadow-lift: 0 2px 4px rgba(7, 59, 76, 0.08), 0 12px 28px rgba(7, 59, 76, 0.16);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 400 14px/22px var(--font-sans);
+  color: var(--midnight);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cerulean-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+.panel { background: var(--panel); border-radius: var(--r-panel); box-shadow: var(--shadow); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-ctrl);
+  font: 600 14px/1 var(--font-sans); color: var(--midnight); cursor: pointer;
+  background: transparent;
+}
+.btn-primary { background: var(--sea-green); }
+.btn-plain { background: var(--page); }
+.btn-small { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn:focus-visible, a:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 8px; border-radius: 999px;
+  font: 600 12px/1 var(--font-sans); white-space: nowrap;
+}
+.badge-late, .badge-lost { background: #fde4ea; color: var(--raspberry-text); }
+.badge-won { background: #d9f7ee; color: var(--sea-green-text); }
+.badge-new { background: #dbeef4; color: var(--cerulean-text); }
+.badge-qualified { background: #fff3da; color: var(--marigold-text); }
+.badge-proposal { background: #feeee9; color: var(--coral-text); }
+.badge-negotiation { background: #e4ebed; color: var(--midnight); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
