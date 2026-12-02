@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { test as fxTest } from './fixtures';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { allowConsoleErrors, test as fxTest } from './fixtures';
 
 async function dragBetween(page: Page, source: Locator, target: Locator) {
   await source.scrollIntoViewIfNeeded();
@@ -119,4 +119,21 @@ fxTest('pipeline: drop on folded Won updates dashboard, and drag from Lost panel
   expect((await reopenMove).ok()).toBeTruthy();
 
   await expect(newCol.locator('.dc', { hasText: lostName! })).toBeVisible();
+});
+
+fxTest('pipeline: rolls back card and totals when server refuses a move (R-PIPE-6)', async ({ page }) => {
+  allowConsoleErrors(page, /Failed to load resource|500/);
+  await page.goto('/pipeline');
+  const summaryBefore = await page.getByLabel('Pipeline summary').textContent();
+  const newCol = page.locator('[data-droppable-stage="new"]');
+  const card = newCol.locator('.dc').first();
+  const cardName = await card.locator('.nm').textContent();
+  const proposalCol = page.locator('[data-droppable-stage="proposal"]');
+
+  await page.route('**/api/deals/*/move', (route) => route.fulfill({ status: 500, body: 'Refused' }));
+  await dragBetween(page, card, proposalCol.locator('.dc').first());
+
+  await expect(page.getByText("Couldn't move deal. It was returned to its previous spot.")).toBeVisible();
+  await expect(newCol.locator('.dc', { hasText: cardName! })).toBeVisible();
+  expect(await page.getByLabel('Pipeline summary').textContent()).toEqual(summaryBefore);
 });

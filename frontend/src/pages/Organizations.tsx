@@ -27,6 +27,7 @@ export default function Organizations() {
         id: 'open_value',
         header: 'Open value',
         value: (o) => o.open_value_cents,
+        searchText: (o) => `${money(o.open_value_cents)} ${o.open_value_cents / 100}`,
         numeric: true,
         cell: (o) => money(o.open_value_cents),
       },

@@ -82,10 +82,16 @@ export default function ActivityForm({
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
+    const occurredAt =
+      initial && values.occurred_at === initial.occurred_at.slice(0, 10)
+        ? initial.occurred_at
+        : initial && values.occurred_at && initial.occurred_at.length > 10
+          ? `${values.occurred_at}${initial.occurred_at.slice(10)}`
+          : values.occurred_at || null;
     const body: ActivityIn = {
       type: values.type,
       description: values.description,
-      occurred_at: values.occurred_at || null,
+      occurred_at: occurredAt,
       contact_id: initial ? initial.contact_id : contactId,
       deal_id: initial ? initial.deal_id : dealId,
       follow_up_date: values.follow_up_date || null,

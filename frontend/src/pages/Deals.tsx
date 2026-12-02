@@ -8,7 +8,7 @@ import DataTable, { type Column } from '../components/DataTable';
 import QueryState, { TableSkeleton } from '../components/QueryState';
 import DealForm from '../components/forms/DealForm';
 import { useDeleteFlow } from '../components/forms/useDeleteFlow';
-import { money, percent } from '../lib/format';
+import { formatDate, money, percent } from '../lib/format';
 
 export default function Deals() {
   const navigate = useNavigate();
@@ -32,6 +32,7 @@ export default function Deals() {
         id: 'value',
         header: 'Value',
         value: (d) => d.value_cents,
+        searchText: (d) => `${money(d.value_cents)} ${d.value_cents / 100}`,
         numeric: true,
         cell: (d) => money(d.value_cents),
       },
@@ -39,6 +40,7 @@ export default function Deals() {
         id: 'probability',
         header: 'Probability',
         value: (d) => d.probability,
+        searchText: (d) => percent(d.probability),
         numeric: true,
         cell: (d) => percent(d.probability),
       },
@@ -46,6 +48,7 @@ export default function Deals() {
         id: 'close_date',
         header: 'Close date',
         value: (d) => d.close_date ?? '',
+        searchText: (d) => (d.close_date ? `${formatDate(d.close_date)}${d.is_late ? ' Late' : ''}` : ''),
         numeric: true,
         cell: (d) => <CloseDate date={d.close_date} late={d.is_late} />,
       },

@@ -124,7 +124,7 @@ export default function Pipeline() {
     setLiveDeals((prev) => {
       const current = prev ?? snapshotRef.current;
       const moving = current.find((d) => d.id === movingId);
-      if (!moving) return current;
+      if (!moving || CLOSED_STAGES.includes(moving.stage)) return current;
 
       const overStage = resolveOverStage(over.id, current);
       if (!overStage || !OPEN_STAGES.includes(overStage) || moving.stage === overStage) {

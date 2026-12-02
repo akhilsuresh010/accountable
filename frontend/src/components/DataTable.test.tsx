@@ -13,7 +13,7 @@ const columns: Column<Row>[] = [
   { id: 'name', header: 'Name', value: (r) => r.name },
   { id: 'org', header: 'Organization', value: (r) => r.org },
   { id: 'email', header: 'Email', value: (r) => r.email },
-  { id: 'value', header: 'Value', value: (r) => r.value, numeric: true, cell: (r) => `$${r.value}` },
+  { id: 'value', header: 'Value', value: (r) => r.value, searchText: (r) => `$${r.value} ${r.value === 100 ? 'Late' : ''}`, numeric: true, cell: (r) => `$${r.value}` },
 ];
 
 function setup(data = rows) {
@@ -47,6 +47,9 @@ describe('DataTable (R-TBL-1, R-TBL-2, R-TBL-4, R-TBL-6)', () => {
     await userEvent.clear(box);
     await userEvent.type(box, 'liu');
     expect(names()).toEqual(['Grace Liu']);
+    await userEvent.clear(box);
+    await userEvent.type(box, 'late');
+    expect(names()).toEqual(['dan Okafor']);
   });
 
   it('a heading click sorts, and a second click reverses', async () => {

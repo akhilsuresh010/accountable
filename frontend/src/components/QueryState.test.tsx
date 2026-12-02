@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '../api/client';
 import QueryState from './QueryState';
 
 const base = { data: undefined, isPending: false, isError: false, refetch: vi.fn() };
@@ -25,6 +26,15 @@ describe('loading and error states (R-Q-5)', () => {
     expect(screen.getByText("Couldn't load deals. Check the app is running, then try again.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it('shows 404 message instead of unreachable message when record is missing', () => {
+    render(
+      <QueryState query={{ ...base, isError: true, error: new ApiError(404, 'That record no longer exists.') }} what="deal" skeleton={null}>
+        {() => <p>loaded</p>}
+      </QueryState>,
+    );
+    expect(screen.getByText('That record no longer exists.')).toBeInTheDocument();
   });
 
   it('shows the content once loaded', () => {

@@ -1,5 +1,3 @@
-The project has not yet started.
-
 - Intent clarified (2026-12-01): rules for deleting linked records, stage probabilities, required fields, the dashboard period, scale and browser targets added to `docs/intent.md`.
 - Spec written (2026-12-01): `docs/spec.md` holds the MVP requirements (with IDs), architecture, data model, API, brand-based design and test plan.
 - Mockups (2026-12-01): three designs (A, B and C) of the Dashboard and Pipeline in `docs/mockups/`, each page as HTML with a screenshot beside it.
@@ -15,6 +13,11 @@ The project has not yet started.
 - Phase 5, pipeline (2026-12-02): added `Pipeline` with summary strip, four open columns, dnd-kit drag-and-drop between and within columns with optimistic totals and rollback, folded `Won` and `Lost` columns, `ClosedDealsPanel` (draggable back to open columns), per-column "Add deal", and card filter.
 - Phase 6, dashboard (2026-12-02): added `Dashboard` with Midnight hero panel (dynamic summary sentence and four headline figures), `RevenueChart` (12-month area chart), `DealsWonChart` (12-month bar chart), `PipelineBreakdown`, `SalesFunnel`, `FollowUpsPanel` (Due now / Coming up with one-click mark done), and `RecentActivityPanel`.
 - Phase 7, E2E suite and build verification (2026-12-02): added Playwright E2E specs (`lists.spec.ts`, `records-activities.spec.ts`, `pipeline.spec.ts`, `dashboard-quality.spec.ts`) covering all 16 proof scenarios. Verified 98 pytest tests, 34 Vitest tests, 12 Playwright Chrome E2E tests, and `tsc -b && vite build`. Manual visual walk-through in Chrome/Edge and Mac/Linux verification remain to be checked by hand.
+- Test suite documented (2026-12-02): added `npm test` (and `npm run dev` / `npm run seed`) to `AGENTS.md` and verified the full `npm test` run across all three test layers.
+- Branch review findings (2026-12-02): reviewed `mvp` against `main` using `docs/Review.md` and recorded:
+  - Important: editing an activity replaced its `occurred_at` time with current time (`ActivityForm.tsx`); table search matched raw `value_cents` / ISO `close_date` rather than visible formatted money, dates, or `"Late"` (`R-TBL-1`); stale opening line in `docs/STATUS.md` and uncommitted local edits on `mvp`.
+  - Nits: `QueryState` showed the unreachable message on 404/422 errors; dragging a closed deal from `ClosedDealsPanel` unmounted its `useDraggable` row mid-drag; E2E lacked keyboard deal-delete and server-refusal pipeline rollback cases (`R-Q-2`, `R-PIPE-6`).
+- Branch review fixes verified (2026-12-02): preserved `occurred_at` time when editing activities (`ActivityForm.tsx`), added `searchText` to `DataTable` for formatted currency/dates/`Late` (`Deals.tsx`, `Organizations.tsx`), surfaced 404/422 messages in `QueryState`, kept closed deals mounted during `handleDragOver` in `Pipeline.tsx`, removed the stale opening line in `docs/STATUS.md`, and expanded unit + E2E tests (98 pytest, 36 Vitest, 13 Playwright E2E, `tsc -b && vite build` all passing).
 
 ## How to run
 

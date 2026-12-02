@@ -14,6 +14,7 @@ export interface Column<T> {
   id: string;
   header: string;
   value: (row: T) => string | number | null | undefined;
+  searchText?: (row: T) => string | null | undefined;
   cell?: (row: T) => ReactNode;
   numeric?: boolean;
   nameCol?: boolean;
@@ -89,7 +90,7 @@ export default function DataTable<T>({
       const q = String(filterValue).trim().toLowerCase();
       if (!q) return true;
       return columns.some((c) => {
-        const v = c.value(row.original);
+        const v = c.searchText ? c.searchText(row.original) : c.value(row.original);
         return v !== null && v !== undefined && String(v).toLowerCase().includes(q);
       });
     },

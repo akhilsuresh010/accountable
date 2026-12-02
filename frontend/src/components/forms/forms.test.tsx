@@ -56,4 +56,43 @@ describe('forms (R-DATA-7, R-DATA-9, R-ACT-1)', () => {
     await userEvent.type(screen.getByLabelText('Follow-up date'), '2026-12-10');
     expect(screen.getByLabelText('Done')).toBeInTheDocument();
   });
+
+  it('preserves original occurred_at timestamp when editing an activity', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ id: 7 }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+    wrap(
+      <ActivityForm
+        open
+        initial={{
+          kind: 'activity',
+          id: 7,
+          at: '2026-11-28T09:15:30',
+          type: 'call',
+          description: 'Initial call',
+          occurred_at: '2026-11-28T09:15:30',
+          contact_id: 1,
+          contact_name: 'Priya Shah',
+          deal_id: null,
+          deal_name: null,
+          follow_up_date: null,
+          done: false,
+          task_status: null,
+          from_stage: null,
+          to_stage: null,
+        }}
+        onClose={vi.fn()}
+      />,
+    );
+    const desc = screen.getByLabelText('Description');
+    await userEvent.clear(desc);
+    await userEvent.type(desc, 'Updated call');
+    await userEvent.click(screen.getByRole('button', { name: 'Save activity' }));
+
+    const putCall = fetchSpy.mock.calls.find(([url, init]) => String(url).includes('/api/activities/7') && init?.method === 'PUT');
+    expect(putCall).toBeTruthy();
+    const sent = JSON.parse(String(putCall![1]!.body));
+    expect(sent.occurred_at).toBe('2026-11-28T09:15:30');
+    fetchSpy.mockRestore();
+  });
 });
