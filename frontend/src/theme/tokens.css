@@ -1,0 +1,42 @@
+/* Brand tokens (docs/spec.md section 3.1). Use these by name everywhere else. */
+:root {
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --muted: rgba(7, 59, 76, 0.65);
+  --faint: rgba(7, 59, 76, 0.08);
+  --negotiation: #6a8993; /* Midnight at 60% over white */
+
+  /* Darker versions for text on light backgrounds; each passes 4.5:1 on white */
+  --sea-green-text: #037a5b;
+  --marigold-text: #8a5a00;
+  --coral-text: #b4492a;
+  --cerulean-text: #0e7395;
+  --raspberry-text: #c42850;
+  --raspberry-on-dark: #ff8ea8;
+
+  /* Light tints (the colour at 15% over white) for badges */
+  --sea-green-tint: #d9f7ee;
+  --marigold-tint: #fff3da;
+  --coral-tint: #feeee9;
+  --cerulean-tint: #dbeef4;
+  --raspberry-tint: #fde4ea;
+  --midnight-tint: #e4ebed;
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --r-panel: 12px;
+  --r-card: 10px;
+  --r-ctrl: 8px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.06);
+  --shadow-lift: 0 2px 4px rgba(7, 59, 76, 0.08), 0 12px 28px rgba(7, 59, 76, 0.16);
+  --focus: 0 0 0 2px var(--panel), 0 0 0 4px var(--cerulean);
+}
