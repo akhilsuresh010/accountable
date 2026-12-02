@@ -19,6 +19,7 @@
   - Nits: `QueryState` showed the unreachable message on 404/422 errors; dragging a closed deal from `ClosedDealsPanel` unmounted its `useDraggable` row mid-drag; E2E lacked keyboard deal-delete and server-refusal pipeline rollback cases (`R-Q-2`, `R-PIPE-6`).
 - Branch review fixes verified (2026-12-02): preserved `occurred_at` time when editing activities (`ActivityForm.tsx`), added `searchText` to `DataTable` for formatted currency/dates/`Late` (`Deals.tsx`, `Organizations.tsx`), surfaced 404/422 messages in `QueryState`, kept closed deals mounted during `handleDragOver` in `Pipeline.tsx`, removed the stale opening line in `docs/STATUS.md`, and expanded unit + E2E tests (98 pytest, 36 Vitest, 13 Playwright E2E, `tsc -b && vite build` all passing).
 - Review nits resolved (2026-12-02): replaced the `Try again` button on 404/422 in `QueryState` with a `Back to ...` link on record pages, added a fresh-backend persistence check to E2E Scenario 5 (`R-RUN-5`), and documented `AGENTS.md`, `docs/Review.md`, and `.agents/` in `docs/plan.md`.
+- Docs reorganized for future changes (2026-12-02): moved `docs/intent.md` and `docs/plan.md` into `docs/changes/mvp/`, rewrote `docs/spec.md` as the standalone spec for the current product (including the problem statement and removing intent-as-authority wording), updated `AGENTS.md` (spec-first reading and per-branch `docs/changes/<branch>/` scope), and updated `docs/Review.md` to flag code not described in `docs/spec.md`.
 
 ## How to run
 
