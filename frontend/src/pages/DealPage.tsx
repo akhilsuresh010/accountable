@@ -29,7 +29,13 @@ export default function DealPage() {
         </Link>
       </div>
 
-      <QueryState query={dealQuery} what="deal" skeleton={<RecordSkeleton />}>
+      <QueryState
+        query={dealQuery}
+        what="deal"
+        backTo="/deals"
+        backLabel="Back to deals"
+        skeleton={<RecordSkeleton />}
+      >
         {(deal) => (
           <>
             <section className="panel record-head">

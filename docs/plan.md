@@ -72,8 +72,11 @@ Everything is new apart from `docs/STATUS.md`, which is updated at the end of ea
 
 | File | Change |
 |------|--------|
+| `AGENTS.md` | Project map, commands (`npm test`, `npm run dev`, `npm run seed`), and status reminder |
 | `docs/STATUS.md` | How to run the app, and progress after each phase |
+| `docs/Review.md` | Review policy used before merging |
 | `docs/spec.md` | Only fixed if building shows it's wrong, with the change noted in `STATUS.md` |
+| `.agents/` | Antigravity / Gemini workspace skill (`skills/brand/SKILL.md`) and MCP config (`mcp_config.json`) |
 
 ---
 

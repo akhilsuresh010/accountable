@@ -37,7 +37,13 @@ export default function OrganizationPage() {
         </Link>
       </div>
 
-      <QueryState query={orgQuery} what="organization" skeleton={<RecordSkeleton />}>
+      <QueryState
+        query={orgQuery}
+        what="organization"
+        backTo="/organizations"
+        backLabel="Back to organizations"
+        skeleton={<RecordSkeleton />}
+      >
         {(org) => (
           <>
             <section className="panel record-head">

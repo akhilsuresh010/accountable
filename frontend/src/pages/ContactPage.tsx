@@ -32,7 +32,13 @@ export default function ContactPage() {
         </Link>
       </div>
 
-      <QueryState query={contactQuery} what="contact" skeleton={<RecordSkeleton />}>
+      <QueryState
+        query={contactQuery}
+        what="contact"
+        backTo="/contacts"
+        backLabel="Back to contacts"
+        skeleton={<RecordSkeleton />}
+      >
         {(contact) => {
           const contactDeals = (dealsQuery.data ?? []).filter((d) => d.main_contact_id === contact.id);
           return (

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { E2E_DB } from '../playwright.config';
 import { expect, test } from './fixtures';
 
 test('organizations: add, search, sort, edit, delete with linked records (R-TBL-1 to R-TBL-4, R-DEL-1 to R-DEL-3, R-RUN-5)', async ({ page }) => {
@@ -23,10 +25,21 @@ test('organizations: add, search, sort, edit, delete with linked records (R-TBL-
   await page.getByRole('button', { name: 'Save organization' }).click();
   await expect(page.getByRole('cell', { name: 'Maritime', exact: true })).toBeVisible();
 
-  // Survives refresh (R-RUN-5)
+  // Survives refresh and a fresh backend startup (R-RUN-5)
   await page.reload();
   await search.fill('Aurora');
   await expect(page.getByRole('cell', { name: 'Maritime', exact: true })).toBeVisible();
+  const persisted = execFileSync(
+    'uv',
+    [
+      'run',
+      'python',
+      '-c',
+      "import json; from fastapi.testclient import TestClient; from app.main import app\nwith TestClient(app) as c:\n  orgs = c.get('/api/organizations').json()\n  print(json.dumps([o['industry'] for o in orgs if o['name'] == 'Aurora Freight']))",
+    ],
+    { env: { ...process.env, ACCOUNTABLE_DB: E2E_DB }, encoding: 'utf8' },
+  );
+  expect(JSON.parse(persisted)).toEqual(['Maritime']);
   await search.clear();
 
   // Sort by Name

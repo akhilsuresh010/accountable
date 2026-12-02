@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { ApiError } from '../api/client';
 
 export interface QueryLike<T> {
@@ -13,23 +14,40 @@ interface QueryStateProps<T> {
   query: QueryLike<T>;
   what: string;
   skeleton: ReactNode;
+  backTo?: string;
+  backLabel?: string;
   children: (data: T) => ReactNode;
 }
 
-export default function QueryState<T>({ query, what, skeleton, children }: QueryStateProps<T>) {
+export default function QueryState<T>({
+  query,
+  what,
+  skeleton,
+  backTo,
+  backLabel = 'Back to list',
+  children,
+}: QueryStateProps<T>) {
   if (query.isPending) return <>{skeleton}</>;
   if (query.isError) {
     const apiErr = query.error instanceof ApiError ? query.error : null;
-    const message =
-      apiErr && (apiErr.status === 404 || apiErr.status === 422)
-        ? apiErr.message
-        : `Couldn't load ${what}. Check the app is running, then try again.`;
+    const isClientError = Boolean(apiErr && (apiErr.status === 404 || apiErr.status === 422));
+    const message = isClientError
+      ? apiErr!.message
+      : `Couldn't load ${what}. Check the app is running, then try again.`;
     return (
       <div className="panel error-panel" role="alert">
         <p>{message}</p>
-        <button type="button" className="btn btn-primary" onClick={() => query.refetch()}>
-          Try again
-        </button>
+        {isClientError ? (
+          backTo ? (
+            <Link className="btn btn-plain" to={backTo}>
+              {backLabel}
+            </Link>
+          ) : null
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={() => query.refetch()}>
+            Try again
+          </button>
+        )}
       </div>
     );
   }
