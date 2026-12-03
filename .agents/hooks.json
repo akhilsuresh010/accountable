@@ -1,0 +1,25 @@
+{
+  "block-env-edit": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/block-env-edit.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "stop-check-quick": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop-check.mjs",
+        "timeout": 180
+      }
+    ]
+  }
+}

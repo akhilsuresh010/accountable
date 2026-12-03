@@ -18,10 +18,12 @@
     "test": "npm run test:api && npm run test:web && npm run test:e2e",
     "test:api": "uv run pytest --cov=backend/app --cov-report=term-missing --cov-fail-under=80",
     "test:web": "npm run test --workspace frontend",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "lefthook": "^2.2.4"
   }
 }

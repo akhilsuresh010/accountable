@@ -1,0 +1,21 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: format-frontend
+      glob: "{frontend/*.{ts,js},frontend/**/*.{ts,tsx,js,jsx,css,json,md,html}}"
+      run: node ./node_modules/prettier/bin/prettier.cjs --write {staged_files}
+      stage_fixed: true
+    - name: format-backend
+      glob: "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run check:lint
+          - name: types
+            run: npm run check:types
+          - name: gitleaks
+            run: npm run check:secrets
