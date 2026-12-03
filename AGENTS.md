@@ -8,6 +8,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/TECH_STACK.md`: the technology stack and test layers.
 - `docs/STATUS.md`: what's done so far and how to run the app.
 - `docs/Review.md`: review policy used before merging.
+- `docs/IMPROVE.md`: follow this at Deploy, after the review fixes and before the merge.
 - `docs/changes/<branch name>/`: each change has its own folder holding its `intent.md` and `plan.md`. **Only read the current branch's change folder** (do not read other change folders).
 
 ## Commands

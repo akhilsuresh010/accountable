@@ -47,16 +47,17 @@ DEAL_QUERY = select(d, o.c.name.label("organization_name"), c.c.name.label("main
 )
 
 
-def deal_out(row) -> dict:
+def deal_out(row, today=None) -> dict:
     out = dict(row._mapping)
     out["expected_value_cents"] = expected_cents(out["value_cents"] * out["probability"])
-    out["is_late"] = rules.is_late(out["stage"], out["close_date"], rules.today())
+    out["is_late"] = rules.is_late(out["stage"], out["close_date"], today or rules.today())
     return out
 
 
 def deal_rows(conn: Connection, *where) -> list[dict]:
+    today = rules.today()
     rows = conn.execute(DEAL_QUERY.where(*where).order_by(d.c.stage, d.c.position, d.c.id))
-    return [deal_out(r) for r in rows]
+    return [deal_out(r, today=today) for r in rows]
 
 
 def one_deal(conn: Connection, deal_id: int) -> dict:
