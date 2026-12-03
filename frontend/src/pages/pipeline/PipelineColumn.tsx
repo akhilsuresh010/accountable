@@ -62,8 +62,15 @@ export default function PipelineColumn({
         </div>
       </div>
 
-      <SortableContext items={deals.map((d) => `deal-${d.id}`)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={`cards ${isOver ? 'over' : ''}`} data-droppable-stage={stage}>
+      <SortableContext
+        items={deals.map((d) => `deal-${d.id}`)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div
+          ref={setNodeRef}
+          className={`cards ${isOver ? 'over' : ''}`}
+          data-droppable-stage={stage}
+        >
           {deals.map((d) => (
             <DealCard key={d.id} deal={d} onOpen={onOpen} />
           ))}

@@ -13,12 +13,19 @@ export default function TopBar() {
     <header className="topbar">
       <div className="topbar-in">
         <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden="true"><i /></span>
+          <span className="brand-mark" aria-hidden="true">
+            <i />
+          </span>
           Accountable
         </Link>
         <nav className="tabs" aria-label="Sections">
           {TABS.map((t) => (
-            <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+            <NavLink
+              key={t.to}
+              to={t.to}
+              end={t.end}
+              className={({ isActive }) => (isActive ? 'active' : undefined)}
+            >
               {t.label}
             </NavLink>
           ))}

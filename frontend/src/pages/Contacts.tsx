@@ -23,7 +23,12 @@ export function filterContactsByStatus(rows: Contact[], filter: StatusFilter): C
 }
 
 export function countContactsByStatus(rows: Contact[]): Record<StatusFilter, number> {
-  const counts: Record<StatusFilter, number> = { all: rows.length, lead: 0, qualified: 0, customer: 0 };
+  const counts: Record<StatusFilter, number> = {
+    all: rows.length,
+    lead: 0,
+    qualified: 0,
+    customer: 0,
+  };
   for (const r of rows) counts[r.status] += 1;
   return counts;
 }

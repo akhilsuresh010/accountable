@@ -10,7 +10,9 @@ T = datetime(2026, 11, 1, 9, 0)
 
 
 def org(conn, name="Acme", **kw):
-    return conn.execute(insert(db.organizations).values(name=name, created_at=T, updated_at=T, **kw)).inserted_primary_key[0]
+    return conn.execute(
+        insert(db.organizations).values(name=name, created_at=T, updated_at=T, **kw)
+    ).inserted_primary_key[0]
 
 
 def contact(conn, name="Pat Lee", status="lead", **kw):
@@ -24,9 +26,14 @@ def deal(conn, name="Deal", stage="new", value_cents=100_000, probability=None, 
 
     return conn.execute(
         insert(db.deals).values(
-            name=name, stage=stage, value_cents=value_cents,
+            name=name,
+            stage=stage,
+            value_cents=value_cents,
             probability=default_probability(stage) if probability is None else probability,
-            position=position, created_at=T, updated_at=T, **kw,
+            position=position,
+            created_at=T,
+            updated_at=T,
+            **kw,
         )
     ).inserted_primary_key[0]
 
@@ -34,15 +41,22 @@ def deal(conn, name="Deal", stage="new", value_cents=100_000, probability=None, 
 def activity(conn, description="Called", type="call", occurred_at=T, **kw):
     return conn.execute(
         insert(db.activities).values(
-            type=type, description=description, occurred_at=occurred_at, done=kw.pop("done", False),
-            created_at=T, updated_at=T, **kw,
+            type=type,
+            description=description,
+            occurred_at=occurred_at,
+            done=kw.pop("done", False),
+            created_at=T,
+            updated_at=T,
+            **kw,
         )
     ).inserted_primary_key[0]
 
 
 def stage_change(conn, deal_id, from_stage, to_stage, changed_at=T):
     return conn.execute(
-        insert(db.stage_changes).values(deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=changed_at)
+        insert(db.stage_changes).values(
+            deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=changed_at
+        )
     ).inserted_primary_key[0]
 
 

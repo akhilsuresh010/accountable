@@ -47,10 +47,16 @@ def test_moving_a_deal_shows_on_timelines(client, engine):  # R-ACT-4
 def test_activity_with_follow_up_is_a_task_until_done(client, engine):  # R-ACT-1 to R-ACT-3
     with engine.begin() as conn:
         c = f.contact(conn)
-    a = client.post("/api/activities", json={
-        "type": "call", "description": "Call back", "contact_id": c,
-        "occurred_at": "2026-11-28", "follow_up_date": "2026-11-30",
-    }).json()
+    a = client.post(
+        "/api/activities",
+        json={
+            "type": "call",
+            "description": "Call back",
+            "contact_id": c,
+            "occurred_at": "2026-11-28",
+            "follow_up_date": "2026-11-30",
+        },
+    ).json()
     assert a["task_status"] == "overdue"
     assert [t["id"] for t in client.get("/api/dashboard").json()["follow_ups"]["due_now"]] == [a["id"]]
     r = client.post(f"/api/activities/{a['id']}/done", json={"done": True})

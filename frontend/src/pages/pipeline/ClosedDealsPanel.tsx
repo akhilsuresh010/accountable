@@ -50,7 +50,12 @@ interface ClosedDealsPanelProps {
   onOpenDeal: (d: Deal) => void;
 }
 
-export default function ClosedDealsPanel({ stage, deals, onClose, onOpenDeal }: ClosedDealsPanelProps) {
+export default function ClosedDealsPanel({
+  stage,
+  deals,
+  onClose,
+  onOpenDeal,
+}: ClosedDealsPanelProps) {
   const label = stage === 'won' ? 'Won' : 'Lost';
   return (
     <aside className="closed-panel" aria-label={`${label} deals`}>
@@ -59,7 +64,13 @@ export default function ClosedDealsPanel({ stage, deals, onClose, onOpenDeal }: 
         <h2 style={{ fontSize: 16 }}>
           {label} deals <span className="muted mono small">· {deals.length}</span>
         </h2>
-        <button type="button" className="icon-btn" style={{ marginLeft: 'auto' }} aria-label="Close panel" onClick={onClose}>
+        <button
+          type="button"
+          className="icon-btn"
+          style={{ marginLeft: 'auto' }}
+          aria-label="Close panel"
+          onClick={onClose}
+        >
           <X size={16} aria-hidden="true" />
         </button>
       </div>

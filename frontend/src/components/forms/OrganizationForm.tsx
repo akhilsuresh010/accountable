@@ -44,7 +44,6 @@ export default function OrganizationForm({ open, initial, onClose }: Organizatio
 
   useEffect(() => {
     if (open) {
-      setFormError(null);
       reset({
         name: initial?.name ?? '',
         website: initial?.website ?? '',
@@ -53,6 +52,11 @@ export default function OrganizationForm({ open, initial, onClose }: Organizatio
       });
     }
   }, [open, initial, reset]);
+
+  function handleClose() {
+    setFormError(null);
+    onClose();
+  }
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -65,19 +69,28 @@ export default function OrganizationForm({ open, initial, onClose }: Organizatio
     try {
       await save.mutateAsync({ id: initial?.id, body });
       toast('Organization saved');
-      onClose();
+      handleClose();
     } catch (err) {
       setFormError(applyApiErrors(err, setError));
     }
   }
 
   return (
-    <FormDialog open={open} title={initial ? `Edit ${initial.name}` : 'Add organization'} onClose={onClose}>
+    <FormDialog
+      open={open}
+      title={initial ? `Edit ${initial.name}` : 'Add organization'}
+      onClose={handleClose}
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form">
           <div className="field full">
             <label htmlFor="org-name">Name</label>
-            <input id="org-name" className="input" aria-invalid={!!errors.name} {...register('name')} />
+            <input
+              id="org-name"
+              className="input"
+              aria-invalid={!!errors.name}
+              {...register('name')}
+            />
             {errors.name && <span className="error">{errors.name.message}</span>}
           </div>
           <div className="field">
@@ -106,10 +119,14 @@ export default function OrganizationForm({ open, initial, onClose }: Organizatio
           </p>
         )}
         <div className="dialog-actions">
-          <button type="button" className="btn btn-plain" onClick={onClose}>
+          <button type="button" className="btn btn-plain" onClick={handleClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting || save.isPending}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting || save.isPending}
+          >
             Save organization
           </button>
         </div>

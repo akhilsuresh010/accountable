@@ -21,12 +21,18 @@ export default function ContactPage() {
 
   const [editing, setEditing] = useState(false);
   const [addingDeal, setAddingDeal] = useState(false);
-  const { requestDelete, dialog } = useDeleteFlow('contacts', 'contact', 'Contact', () => navigate('/contacts'));
+  const { requestDelete, dialog } = useDeleteFlow('contacts', 'contact', 'Contact', () =>
+    navigate('/contacts'),
+  );
 
   return (
     <>
       <div style={{ marginBottom: 14 }}>
-        <Link to="/contacts" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <Link
+          to="/contacts"
+          className="small"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
           <ArrowLeft size={14} aria-hidden="true" />
           Contacts
         </Link>
@@ -40,7 +46,9 @@ export default function ContactPage() {
         skeleton={<RecordSkeleton />}
       >
         {(contact) => {
-          const contactDeals = (dealsQuery.data ?? []).filter((d) => d.main_contact_id === contact.id);
+          const contactDeals = (dealsQuery.data ?? []).filter(
+            (d) => d.main_contact_id === contact.id,
+          );
           return (
             <>
               <section className="panel record-head">
@@ -57,7 +65,9 @@ export default function ContactPage() {
                       <div className="l">Organization</div>
                       <div className="v">
                         {contact.organization_id && contact.organization_name ? (
-                          <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                          <Link to={`/organizations/${contact.organization_id}`}>
+                            {contact.organization_name}
+                          </Link>
                         ) : (
                           <span className="muted">—</span>
                         )}
@@ -65,7 +75,9 @@ export default function ContactPage() {
                     </div>
                     <div className="fact">
                       <div className="l">Job title</div>
-                      <div className="v">{contact.job_title || <span className="muted">—</span>}</div>
+                      <div className="v">
+                        {contact.job_title || <span className="muted">—</span>}
+                      </div>
                     </div>
                     <div className="fact">
                       <div className="l">Email</div>
@@ -79,7 +91,9 @@ export default function ContactPage() {
                     </div>
                     <div className="fact">
                       <div className="l">Phone</div>
-                      <div className="v mono">{contact.phone || <span className="muted">—</span>}</div>
+                      <div className="v mono">
+                        {contact.phone || <span className="muted">—</span>}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -117,7 +131,10 @@ export default function ContactPage() {
                     <h2>Organization</h2>
                     <div style={{ marginTop: 10 }}>
                       {contact.organization_id && contact.organization_name ? (
-                        <Link to={`/organizations/${contact.organization_id}`} style={{ fontWeight: 600 }}>
+                        <Link
+                          to={`/organizations/${contact.organization_id}`}
+                          style={{ fontWeight: 600 }}
+                        >
                           {contact.organization_name}
                         </Link>
                       ) : (
@@ -151,13 +168,20 @@ export default function ContactPage() {
                         {contactDeals.map((d) => (
                           <li
                             key={d.id}
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 10,
+                            }}
                           >
                             <div>
                               <Link to={`/deals/${d.id}`} style={{ fontWeight: 600 }}>
                                 {d.name}
                               </Link>
-                              <div className="small muted">{d.organization_name || 'No organization'}</div>
+                              <div className="small muted">
+                                {d.organization_name || 'No organization'}
+                              </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <StageBadge stage={d.stage} />

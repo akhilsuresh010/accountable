@@ -10,7 +10,13 @@ interface FormDialogProps {
   children: ReactNode;
 }
 
-export default function FormDialog({ open, title, description, onClose, children }: FormDialogProps) {
+export default function FormDialog({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+}: FormDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>

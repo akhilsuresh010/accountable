@@ -2,9 +2,10 @@
 
 from collections import defaultdict
 from datetime import date, timedelta
+from typing import TypedDict
 
 from fastapi import APIRouter
-from sqlalchemy import and_, select, true
+from sqlalchemy import select, true
 
 from .. import rules
 from ..queries import ACTIVITY_QUERY, Conn, a, activity_entry, deal_rows, expected_cents, sc, timeline
@@ -12,6 +13,12 @@ from ..queries import ACTIVITY_QUERY, Conn, a, activity_entry, deal_rows, expect
 router = APIRouter(tags=["dashboard"])
 
 COMING_UP_DAYS = 14
+
+
+class _MonthSummary(TypedDict):
+    month: str
+    revenue_cents: int
+    deals_won: int
 
 
 def _month_key(day: date) -> str:
@@ -46,11 +53,11 @@ def dashboard(conn=Conn):
     ]
     due_now = [t for t in tasks if t["status"] in ("overdue", "today")]
     coming_up = [t for t in tasks if t["status"] == "upcoming"]
-    overdue_count = sum(
-        1 for r in conn.execute(select(a.c.id).where(a.c.done.is_(False), a.c.follow_up_date < today))
-    )
+    overdue_count = sum(1 for r in conn.execute(select(a.c.id).where(a.c.done.is_(False), a.c.follow_up_date < today)))
 
-    months = {m: {"month": m, "revenue_cents": 0, "deals_won": 0} for m in _last_twelve_months(today)}
+    months: dict[str, _MonthSummary] = {
+        m: {"month": m, "revenue_cents": 0, "deals_won": 0} for m in _last_twelve_months(today)
+    }
     for x in won:
         m = months.get(_month_key(x["close_date"]))
         if m:
@@ -60,12 +67,14 @@ def dashboard(conn=Conn):
     stages = []
     for stage in rules.OPEN_STAGES:
         in_stage = [x for x in open_deals if x["stage"] == stage]
-        stages.append({
-            "stage": stage,
-            "count": len(in_stage),
-            "value_cents": sum(x["value_cents"] for x in in_stage),
-            "expected_cents": expected_cents(sum(x["value_cents"] * x["probability"] for x in in_stage)),
-        })
+        stages.append(
+            {
+                "stage": stage,
+                "count": len(in_stage),
+                "value_cents": sum(x["value_cents"] for x in in_stage),
+                "expected_cents": expected_cents(sum(x["value_cents"] * x["probability"] for x in in_stage)),
+            }
+        )
 
     changes = defaultdict(list)
     for r in conn.execute(select(sc.c.deal_id, sc.c.from_stage, sc.c.to_stage)):

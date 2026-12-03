@@ -1,5 +1,7 @@
 """Card order within a pipeline column (R-PIPE-4)."""
 
+from itertools import pairwise
+
 from sqlalchemy import insert, select
 
 from app import db, positions
@@ -10,8 +12,13 @@ def make_deal(conn, name, stage="new", position=1.0):
     t = now()
     return conn.execute(
         insert(db.deals).values(
-            name=name, stage=stage, value_cents=100, probability=10, position=position,
-            created_at=t, updated_at=t,
+            name=name,
+            stage=stage,
+            value_cents=100,
+            probability=10,
+            position=position,
+            created_at=t,
+            updated_at=t,
         )
     ).inserted_primary_key[0]
 
@@ -66,4 +73,4 @@ def test_fifty_moves_into_the_same_gap_renumber_and_keep_order(engine):
         values = [r.position for r in conn.execute(select(db.deals.c.position).where(db.deals.c.stage == "new"))]
         assert len(set(values)) == len(values)
         # renumbering happened, so the gaps are whole numbers again at some point
-        assert min(b - a for a, b in zip(sorted(values), sorted(values)[1:])) > 1e-6
+        assert min(b - a for a, b in pairwise(sorted(values))) > 1e-6

@@ -24,14 +24,21 @@ export default function OrganizationPage() {
   const [editing, setEditing] = useState(false);
   const [addingContact, setAddingContact] = useState(false);
   const [addingDeal, setAddingDeal] = useState(false);
-  const { requestDelete, dialog } = useDeleteFlow('organizations', 'organization', 'Organization', () =>
-    navigate('/organizations'),
+  const { requestDelete, dialog } = useDeleteFlow(
+    'organizations',
+    'organization',
+    'Organization',
+    () => navigate('/organizations'),
   );
 
   return (
     <>
       <div style={{ marginBottom: 14 }}>
-        <Link to="/organizations" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <Link
+          to="/organizations"
+          className="small"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
           <ArrowLeft size={14} aria-hidden="true" />
           Organizations
         </Link>
@@ -198,8 +205,16 @@ export default function OrganizationPage() {
             </QueryState>
 
             <OrganizationForm open={editing} initial={org} onClose={() => setEditing(false)} />
-            <ContactForm open={addingContact} initialOrgId={org.id} onClose={() => setAddingContact(false)} />
-            <DealForm open={addingDeal} initialOrgId={org.id} onClose={() => setAddingDeal(false)} />
+            <ContactForm
+              open={addingContact}
+              initialOrgId={org.id}
+              onClose={() => setAddingContact(false)}
+            />
+            <DealForm
+              open={addingDeal}
+              initialOrgId={org.id}
+              onClose={() => setAddingDeal(false)}
+            />
           </>
         )}
       </QueryState>

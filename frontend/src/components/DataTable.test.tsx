@@ -2,10 +2,22 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DataTable, { type Column } from './DataTable';
 
-interface Row { id: number; name: string; org: string | null; email: string | null; value: number }
+interface Row {
+  id: number;
+  name: string;
+  org: string | null;
+  email: string | null;
+  value: number;
+}
 
 const rows: Row[] = [
-  { id: 1, name: 'Priya Shah', org: 'Brightline Logistics', email: 'priya@brightline.example.com', value: 300 },
+  {
+    id: 1,
+    name: 'Priya Shah',
+    org: 'Brightline Logistics',
+    email: 'priya@brightline.example.com',
+    value: 300,
+  },
   { id: 2, name: 'dan Okafor', org: 'Copperfield Haulage', email: null, value: 100 },
   { id: 3, name: 'Grace Liu', org: null, email: 'grace@northgate.example.com', value: 200 },
 ];
@@ -13,7 +25,14 @@ const columns: Column<Row>[] = [
   { id: 'name', header: 'Name', value: (r) => r.name },
   { id: 'org', header: 'Organization', value: (r) => r.org },
   { id: 'email', header: 'Email', value: (r) => r.email },
-  { id: 'value', header: 'Value', value: (r) => r.value, searchText: (r) => `$${r.value} ${r.value === 100 ? 'Late' : ''}`, numeric: true, cell: (r) => `$${r.value}` },
+  {
+    id: 'value',
+    header: 'Value',
+    value: (r) => r.value,
+    searchText: (r) => `$${r.value} ${r.value === 100 ? 'Late' : ''}`,
+    numeric: true,
+    cell: (r) => `$${r.value}`,
+  },
 ];
 
 function setup(data = rows) {
@@ -33,7 +52,11 @@ function setup(data = rows) {
   return handlers;
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0]!.textContent);
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0]!.textContent);
 
 describe('DataTable (R-TBL-1, R-TBL-2, R-TBL-4, R-TBL-6)', () => {
   it('search ignores case and matches any visible text column', async () => {

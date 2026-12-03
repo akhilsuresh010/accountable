@@ -21,10 +21,38 @@ const makeDeal = (overrides: Partial<Deal>): Deal => ({
 describe('pipeline calculations (R-PIPE-5, R-PIPE-6, R-PIPE-8)', () => {
   it('updates column and board totals after moving between columns, within a column, and on rollback', () => {
     const initial: Deal[] = [
-      makeDeal({ id: 1, name: 'Alpha', stage: 'new', value_cents: 100_000, probability: 10, position: 1 }),
-      makeDeal({ id: 2, name: 'Beta', stage: 'new', value_cents: 200_000, probability: 10, position: 2 }),
-      makeDeal({ id: 3, name: 'Gamma', stage: 'proposal', value_cents: 300_000, probability: 50, position: 1 }),
-      makeDeal({ id: 4, name: 'Closed', stage: 'won', value_cents: 500_000, probability: 100, position: 1 }),
+      makeDeal({
+        id: 1,
+        name: 'Alpha',
+        stage: 'new',
+        value_cents: 100_000,
+        probability: 10,
+        position: 1,
+      }),
+      makeDeal({
+        id: 2,
+        name: 'Beta',
+        stage: 'new',
+        value_cents: 200_000,
+        probability: 10,
+        position: 2,
+      }),
+      makeDeal({
+        id: 3,
+        name: 'Gamma',
+        stage: 'proposal',
+        value_cents: 300_000,
+        probability: 50,
+        position: 1,
+      }),
+      makeDeal({
+        id: 4,
+        name: 'Closed',
+        stage: 'won',
+        value_cents: 500_000,
+        probability: 100,
+        position: 1,
+      }),
     ];
 
     const s0 = summarizePipeline(initial);
@@ -54,7 +82,11 @@ describe('pipeline calculations (R-PIPE-5, R-PIPE-6, R-PIPE-8)', () => {
   });
 
   it('matches card filter against deal name, organization, and main contact', () => {
-    const d = makeDeal({ name: 'Warehouse sensor', organization_name: 'Brightline', main_contact_name: 'Dan Okafor' });
+    const d = makeDeal({
+      name: 'Warehouse sensor',
+      organization_name: 'Brightline',
+      main_contact_name: 'Dan Okafor',
+    });
     expect(matchesDealFilter(d, '')).toBe(true);
     expect(matchesDealFilter(d, 'sensor')).toBe(true);
     expect(matchesDealFilter(d, 'BRIGHT')).toBe(true);

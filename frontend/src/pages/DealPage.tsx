@@ -18,12 +18,18 @@ export default function DealPage() {
   const timelineQuery = useTimeline('deals', dealId);
 
   const [editing, setEditing] = useState(false);
-  const { requestDelete, dialog } = useDeleteFlow('deals', 'deal', 'Deal', () => navigate('/deals'));
+  const { requestDelete, dialog } = useDeleteFlow('deals', 'deal', 'Deal', () =>
+    navigate('/deals'),
+  );
 
   return (
     <>
       <div style={{ marginBottom: 14 }}>
-        <Link to="/deals" className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <Link
+          to="/deals"
+          className="small"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
           <ArrowLeft size={14} aria-hidden="true" />
           Deals
         </Link>
@@ -102,7 +108,10 @@ export default function DealPage() {
                   <h2>Organization</h2>
                   <div style={{ marginTop: 10 }}>
                     {deal.organization_id && deal.organization_name ? (
-                      <Link to={`/organizations/${deal.organization_id}`} style={{ fontWeight: 600 }}>
+                      <Link
+                        to={`/organizations/${deal.organization_id}`}
+                        style={{ fontWeight: 600 }}
+                      >
                         {deal.organization_name}
                       </Link>
                     ) : (

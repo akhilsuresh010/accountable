@@ -1,13 +1,5 @@
 import { useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatMonthLong, formatMonthShort } from '../../lib/dashboard';
 import { plural } from '../../lib/format';
 import type { MonthPoint } from './RevenueChart';
@@ -70,7 +62,10 @@ export default function DealsWonChart({ months }: { months: MonthPoint[] }) {
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', gap: 2, marginTop: 4 }} aria-label="Deals won by month details">
+      <div
+        style={{ display: 'flex', gap: 2, marginTop: 4 }}
+        aria-label="Deals won by month details"
+      >
         {data.map((m, idx) => (
           <button
             key={m.month}

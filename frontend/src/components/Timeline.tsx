@@ -17,6 +17,132 @@ export function ActivityIcon({ type }: { type: ActivityType | 'stage_change' }) 
   return <FileText size={14} aria-hidden="true" />;
 }
 
+function taskBadge(activity: Activity, today: string): { className: string; label: string } {
+  const status = activity.task_status;
+  if (status === 'overdue') {
+    return { className: 'pill overdue', label: overdueText(activity.follow_up_date!, today) };
+  }
+  if (status === 'today') {
+    return { className: 'pill today', label: 'Due today' };
+  }
+  return { className: 'pill', label: `Due ${shortDate(activity.follow_up_date!)}` };
+}
+
+function TimelineTask({
+  activity,
+  today,
+  onToggleDone,
+}: {
+  activity: Activity;
+  today: string;
+  onToggleDone: (entry: Activity) => void;
+}) {
+  if (!activity.follow_up_date) return null;
+
+  if (activity.done) {
+    return (
+      <div className="task">
+        <span className="pill">Done · {shortDate(activity.follow_up_date)}</span>
+        <button type="button" className="link-btn small" onClick={() => onToggleDone(activity)}>
+          Reopen
+        </button>
+      </div>
+    );
+  }
+
+  const badge = taskBadge(activity, today);
+  return (
+    <div className="task">
+      <span className={badge.className}>{badge.label}</span>
+      <button
+        type="button"
+        className="btn btn-plain btn-small"
+        onClick={() => onToggleDone(activity)}
+      >
+        <Check size={13} aria-hidden="true" />
+        Mark done
+      </button>
+    </div>
+  );
+}
+
+function TimelineEntryRow({
+  entry,
+  showDeal,
+  today,
+  onToggleDone,
+  onEdit,
+  onDelete,
+}: {
+  entry: TimelineEntry;
+  showDeal: boolean;
+  today: string;
+  onToggleDone: (entry: Activity) => void;
+  onEdit: (entry: Activity) => void;
+  onDelete: (entry: Activity) => void;
+}) {
+  const isStage = entry.kind === 'stage_change';
+  const act = isStage ? null : (entry as Activity);
+  const stageClass = isStage ? 'stage' : '';
+
+  return (
+    <div className={`tl-entry ${stageClass}`}>
+      <span className={`tl-icon ${stageClass}`}>
+        <ActivityIcon type={entry.type} />
+      </span>
+      <div>
+        <div className="text">
+          {isStage && entry.from_stage && entry.to_stage ? (
+            <>
+              Moved from <StageBadge stage={entry.from_stage} /> to{' '}
+              <StageBadge stage={entry.to_stage} />
+            </>
+          ) : (
+            entry.description
+          )}
+        </div>
+        <div className="meta">
+          <span className="mono">{timeOfDay(entry.at)}</span>
+          {showDeal && entry.deal_id && entry.deal_name ? (
+            <>
+              <span>·</span>
+              <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+            </>
+          ) : null}
+        </div>
+        {act ? <TimelineTask activity={act} today={today} onToggleDone={onToggleDone} /> : null}
+      </div>
+      {act ? (
+        <div>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={`Actions for ${act.description}`}
+              >
+                <MoreHorizontal size={16} aria-hidden="true" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className="menu" align="end" sideOffset={4}>
+                <DropdownMenu.Item className="menu-item" onSelect={() => onEdit(act)}>
+                  Edit
+                </DropdownMenu.Item>
+                <DropdownMenu.Item className="menu-item danger" onSelect={() => onDelete(act)}>
+                  Delete
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+      ) : (
+        <div />
+      )}
+    </div>
+  );
+}
+
 interface TimelineProps {
   entries: TimelineEntry[];
   contactId?: number;
@@ -71,7 +197,11 @@ export default function Timeline({ entries, contactId, dealId, showDeal = false 
     <section className="panel panel-pad">
       <div className="tl-head">
         <h2>Timeline</h2>
-        <button type="button" className="btn btn-primary btn-small" onClick={() => setLogging(true)}>
+        <button
+          type="button"
+          className="btn btn-primary btn-small"
+          onClick={() => setLogging(true)}
+        >
           <Plus size={14} aria-hidden="true" />
           Log activity
         </button>
@@ -88,102 +218,17 @@ export default function Timeline({ entries, contactId, dealId, showDeal = false 
         groups.map((g) => (
           <div key={g.day}>
             <div className="tl-day">{g.label}</div>
-            {g.items.map((entry) => {
-              const isStage = entry.kind === 'stage_change';
-              const act = !isStage ? (entry as Activity) : null;
-              return (
-                <div key={`${entry.kind}-${entry.id}`} className={`tl-entry ${isStage ? 'stage' : ''}`}>
-                  <span className={`tl-icon ${isStage ? 'stage' : ''}`}>
-                    <ActivityIcon type={entry.type} />
-                  </span>
-                  <div>
-                    <div className="text">
-                      {isStage && entry.from_stage && entry.to_stage ? (
-                        <>
-                          Moved from <StageBadge stage={entry.from_stage} /> to <StageBadge stage={entry.to_stage} />
-                        </>
-                      ) : (
-                        entry.description
-                      )}
-                    </div>
-                    <div className="meta">
-                      <span className="mono">{timeOfDay(entry.at)}</span>
-                      {showDeal && entry.deal_id && entry.deal_name ? (
-                        <>
-                          <span>·</span>
-                          <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
-                        </>
-                      ) : null}
-                    </div>
-                    {act && act.follow_up_date ? (
-                      <div className="task">
-                        {act.done ? (
-                          <>
-                            <span className="pill">Done · {shortDate(act.follow_up_date)}</span>
-                            <button
-                              type="button"
-                              className="link-btn small"
-                              onClick={() => toggleDone(act)}
-                            >
-                              Reopen
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <span
-                              className={`pill ${
-                                act.task_status === 'overdue'
-                                  ? 'overdue'
-                                  : act.task_status === 'today'
-                                    ? 'today'
-                                    : ''
-                              }`}
-                            >
-                              {act.task_status === 'overdue'
-                                ? overdueText(act.follow_up_date, today)
-                                : act.task_status === 'today'
-                                  ? 'Due today'
-                                  : `Due ${shortDate(act.follow_up_date)}`}
-                            </span>
-                            <button
-                              type="button"
-                              className="btn btn-plain btn-small"
-                              onClick={() => toggleDone(act)}
-                            >
-                              <Check size={13} aria-hidden="true" />
-                              Mark done
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                  {act ? (
-                    <div>
-                      <DropdownMenu.Root>
-                        <DropdownMenu.Trigger asChild>
-                          <button type="button" className="icon-btn" aria-label={`Actions for ${act.description}`}>
-                            <MoreHorizontal size={16} aria-hidden="true" />
-                          </button>
-                        </DropdownMenu.Trigger>
-                        <DropdownMenu.Portal>
-                          <DropdownMenu.Content className="menu" align="end" sideOffset={4}>
-                            <DropdownMenu.Item className="menu-item" onSelect={() => setEditing(act)}>
-                              Edit
-                            </DropdownMenu.Item>
-                            <DropdownMenu.Item className="menu-item danger" onSelect={() => setDeleting(act)}>
-                              Delete
-                            </DropdownMenu.Item>
-                          </DropdownMenu.Content>
-                        </DropdownMenu.Portal>
-                      </DropdownMenu.Root>
-                    </div>
-                  ) : (
-                    <div />
-                  )}
-                </div>
-              );
-            })}
+            {g.items.map((entry) => (
+              <TimelineEntryRow
+                key={`${entry.kind}-${entry.id}`}
+                entry={entry}
+                showDeal={showDeal}
+                today={today}
+                onToggleDone={toggleDone}
+                onEdit={setEditing}
+                onDelete={setDeleting}
+              />
+            ))}
           </div>
         ))
       )}

@@ -75,8 +75,19 @@ export default function RevenueChart({ months }: { months: MonthPoint[] }) {
               fill="url(#revGrad)"
               dot={(props) => {
                 const { cx, cy, index } = props;
-                if (cx === undefined || cy === undefined || index !== data.length - 1) return <g key={index} />;
-                return <circle key={index} cx={cx} cy={cy} r={4.5} fill="#05B386" stroke="#fff" strokeWidth={2} />;
+                if (cx === undefined || cy === undefined || index !== data.length - 1)
+                  return <g key={index} />;
+                return (
+                  <circle
+                    key={index}
+                    cx={cx}
+                    cy={cy}
+                    r={4.5}
+                    fill="#05B386"
+                    stroke="#fff"
+                    strokeWidth={2}
+                  />
+                );
               }}
               activeDot={{ r: 5, fill: '#05B386', stroke: '#fff', strokeWidth: 2 }}
             />

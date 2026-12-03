@@ -46,6 +46,82 @@ function parseColumnStage(id: string | number): StageKey | null {
   return s.startsWith('col-') ? (s.slice(4) as StageKey) : null;
 }
 
+function resolveOverStage(overId: string | number, deals: Deal[]): StageKey | null {
+  const col = parseColumnStage(overId);
+  if (col) return col;
+  const dId = parseDealId(overId);
+  if (dId !== null) return deals.find((d) => d.id === dId)?.stage ?? null;
+  return null;
+}
+
+function neighborsOf(
+  deals: Deal[],
+  dealId: number,
+): { beforeId: number | null; afterId: number | null } {
+  const idx = deals.findIndex((d) => d.id === dealId);
+  if (idx === -1) return { beforeId: null, afterId: null };
+  return {
+    beforeId: idx > 0 ? deals[idx - 1]!.id : null,
+    afterId: idx < deals.length - 1 ? deals[idx + 1]!.id : null,
+  };
+}
+
+function reorderOpenColumn(
+  current: Deal[],
+  targetStage: StageKey,
+  movingId: number,
+  overId: string | number,
+): Deal[] {
+  const colDeals = dealsInStage(current, targetStage);
+  const overDealId = parseDealId(overId);
+
+  if (!colDeals.some((d) => d.id === movingId)) {
+    const others = colDeals.filter((d) => d.id !== movingId);
+    const moving = current.find((d) => d.id === movingId)!;
+    const idx = overDealId !== null ? others.findIndex((d) => d.id === overDealId) : -1;
+    return idx === -1
+      ? [...others, moving]
+      : [...others.slice(0, idx), moving, ...others.slice(idx)];
+  }
+
+  if (overDealId !== null && overDealId !== movingId) {
+    const oldIndex = colDeals.findIndex((d) => d.id === movingId);
+    const newIndex = colDeals.findIndex((d) => d.id === overDealId);
+    if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+      return arrayMove(colDeals, oldIndex, newIndex);
+    }
+  }
+
+  return colDeals;
+}
+
+function resolveDropPlacement(
+  snapshot: Deal[],
+  current: Deal[],
+  movingId: number,
+  targetStage: StageKey,
+  overId: string | number,
+): { beforeId: number | null; afterId: number | null } {
+  if (CLOSED_STAGES.includes(targetStage)) {
+    const targetDeals = dealsInStage(snapshot, targetStage).filter((d) => d.id !== movingId);
+    return { beforeId: null, afterId: targetDeals[0]?.id ?? null };
+  }
+  const colDeals = reorderOpenColumn(current, targetStage, movingId, overId);
+  return neighborsOf(colDeals, movingId);
+}
+
+function isSamePlacement(
+  snapshot: Deal[],
+  original: Deal,
+  targetStage: StageKey,
+  beforeId: number | null,
+  afterId: number | null,
+): boolean {
+  if (original.stage !== targetStage) return false;
+  const origNeighbors = neighborsOf(dealsInStage(snapshot, original.stage), original.id);
+  return origNeighbors.beforeId === beforeId && origNeighbors.afterId === afterId;
+}
+
 const collisionDetection: CollisionDetection = (args) => {
   const pointerCollisions = pointerWithin(args);
   return pointerCollisions.length > 0 ? pointerCollisions : closestCorners(args);
@@ -85,9 +161,7 @@ export default function Pipeline() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const snapshotRef = useRef<Deal[]>([]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const stageName = (key: StageKey) =>
     metaQuery.data?.stages.find((s) => s.key === key)?.name ?? STAGE_LABELS[key];
@@ -95,17 +169,9 @@ export default function Pipeline() {
   const baseDeals = dealsQuery.data ?? [];
   const boardDeals = liveDeals ?? baseDeals;
   const activeDeal = useMemo(
-    () => (activeId !== null ? boardDeals.find((d) => d.id === activeId) ?? null : null),
+    () => (activeId !== null ? (boardDeals.find((d) => d.id === activeId) ?? null) : null),
     [activeId, boardDeals],
   );
-
-  function resolveOverStage(overId: string | number, deals: Deal[]): StageKey | null {
-    const col = parseColumnStage(overId);
-    if (col) return col;
-    const dId = parseDealId(overId);
-    if (dId !== null) return deals.find((d) => d.id === dId)?.stage ?? null;
-    return null;
-  }
 
   function handleDragStart(event: DragStartEvent) {
     const id = parseDealId(event.active.id);
@@ -165,39 +231,14 @@ export default function Pipeline() {
       return;
     }
 
-    let beforeId: number | null = null;
-    let afterId: number | null = null;
-
-    if (CLOSED_STAGES.includes(targetStage)) {
-      const targetDeals = dealsInStage(snapshot, targetStage).filter((d) => d.id !== movingId);
-      beforeId = null;
-      afterId = targetDeals[0]?.id ?? null;
-    } else {
-      let colDeals = dealsInStage(current, targetStage);
-      const overDealId = parseDealId(over.id);
-      if (!colDeals.some((d) => d.id === movingId)) {
-        const others = colDeals.filter((d) => d.id !== movingId);
-        const moving = current.find((d) => d.id === movingId)!;
-        const idx = overDealId !== null ? others.findIndex((d) => d.id === overDealId) : -1;
-        if (idx === -1) colDeals = [...others, moving];
-        else colDeals = [...others.slice(0, idx), moving, ...others.slice(idx)];
-      } else if (overDealId !== null && overDealId !== movingId) {
-        const oldIndex = colDeals.findIndex((d) => d.id === movingId);
-        const newIndex = colDeals.findIndex((d) => d.id === overDealId);
-        if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-          colDeals = arrayMove(colDeals, oldIndex, newIndex);
-        }
-      }
-      const finalIdx = colDeals.findIndex((d) => d.id === movingId);
-      beforeId = finalIdx > 0 ? colDeals[finalIdx - 1]!.id : null;
-      afterId = finalIdx < colDeals.length - 1 ? colDeals[finalIdx + 1]!.id : null;
-    }
-
-    const origCol = dealsInStage(snapshot, original.stage);
-    const origIdx = origCol.findIndex((d) => d.id === movingId);
-    const origBefore = origIdx > 0 ? origCol[origIdx - 1]!.id : null;
-    const origAfter = origIdx < origCol.length - 1 ? origCol[origIdx + 1]!.id : null;
-    if (original.stage === targetStage && origBefore === beforeId && origAfter === afterId) {
+    const { beforeId, afterId } = resolveDropPlacement(
+      snapshot,
+      current,
+      movingId,
+      targetStage,
+      over.id,
+    );
+    if (isSamePlacement(snapshot, original, targetStage, beforeId, afterId)) {
       setLiveDeals(null);
       return;
     }
@@ -209,7 +250,11 @@ export default function Pipeline() {
     }
 
     try {
-      const updated = await moveDeal(movingId, { stage: targetStage, before_id: beforeId, after_id: afterId });
+      const updated = await moveDeal(movingId, {
+        stage: targetStage,
+        before_id: beforeId,
+        after_id: afterId,
+      });
       qc.setQueryData<Deal[]>(['deals'], (prev) =>
         prev ? nextDeals.map((d) => (d.id === updated.id ? updated : d)) : [updated],
       );
@@ -304,7 +349,9 @@ export default function Pipeline() {
                 <div className="board-wrap">
                   <div className="board">
                     {OPEN_STAGES.map((stage) => {
-                      const colDeals = dealsInStage(boardDeals, stage).filter((d) => matchesDealFilter(d, filter));
+                      const colDeals = dealsInStage(boardDeals, stage).filter((d) =>
+                        matchesDealFilter(d, filter),
+                      );
                       return (
                         <PipelineColumn
                           key={stage}
@@ -333,7 +380,9 @@ export default function Pipeline() {
                   {closedPanel ? (
                     <ClosedDealsPanel
                       stage={closedPanel}
-                      deals={dealsInStage(boardDeals, closedPanel).filter((d) => matchesDealFilter(d, filter))}
+                      deals={dealsInStage(boardDeals, closedPanel).filter((d) =>
+                        matchesDealFilter(d, filter),
+                      )}
                       onClose={() => setClosedPanel(null)}
                       onOpenDeal={(d) => navigate(`/deals/${d.id}`)}
                     />
@@ -353,7 +402,11 @@ export default function Pipeline() {
         }}
       </QueryState>
 
-      <DealForm open={addStage !== null} initialStage={addStage ?? 'new'} onClose={() => setAddStage(null)} />
+      <DealForm
+        open={addStage !== null}
+        initialStage={addStage ?? 'new'}
+        onClose={() => setAddStage(null)}
+      />
     </>
   );
 }

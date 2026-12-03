@@ -11,7 +11,12 @@ export function applyApiErrors<T extends FieldValues>(
 ): string | null {
   if (!(err instanceof ApiError)) return 'Something went wrong. Please try again.';
   if (err.status === 422) {
-    const list = err.errors.length > 0 ? err.errors : err.field ? [{ field: err.field, message: err.message }] : [];
+    const list =
+      err.errors.length > 0
+        ? err.errors
+        : err.field
+          ? [{ field: err.field, message: err.message }]
+          : [];
     let mapped = false;
     for (const item of list) {
       const target = mapField(item.field);

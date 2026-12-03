@@ -174,7 +174,9 @@ Browser ── React app (Vite, port 5173) ──/api──▶ FastAPI (port 800
 AGENTS.md               agent instructions, commands and change workflow
 package.json            npm scripts and workspaces
 playwright.config.ts    Playwright Test config (ports 8100/5180, temp DB)
-pyproject.toml, uv.lock Python project and locked dependencies
+pyproject.toml, uv.lock Python project, ruff/ty settings, and locked dependencies
+.gitleaks.toml          secret-scanning rules allowing git-ignored .env files
+scripts/gitleaks.mjs    cross-platform runner for gitleaks detect and dir scans
 .agents/                Antigravity/Gemini brand skill and MCP config
 backend/
   app/
@@ -189,6 +191,8 @@ backend/
     seed.py             sample data, also run by `npm run seed`
   tests/                pytest unit and API tests
 frontend/
+  eslint.config.js      ESLint flat config (TypeScript, React Hooks, jsx-a11y, complexity <= 15)
+  .prettierrc           Prettier formatting options
   src/
     api/                typed fetch client, types, and TanStack Query hooks
     components/         DataTable, ConfirmDelete, QueryState, Badge, Timeline, Toast, TopBar, charts/, forms/
@@ -387,12 +391,12 @@ Darker text-safe variants pass 4.5:1 contrast on white:
 
 ---
 
-## 4. Testing
+## 4. Testing and quality checks
 
-`npm test` runs all three layers sequentially and fails if any fail:
+`npm test` runs all three test layers sequentially (with ≥80% unit test coverage enforced) and fails if any fail. `npm run check` runs formatting, linting (including max cyclomatic complexity 15), type checking (`tsc -b`, `ty`), secret scanning (`gitleaks`, configured in `.gitleaks.toml` to allow git-ignored `.env`), and `npm test` (`npm run check:quick` skips end-to-end tests; `npm run format` fixes formatting).
 
 | Layer | Tool | Coverage |
 |-------|------|----------|
-| Backend unit and API | `uv run pytest` (temporary DB, fixed `ACCOUNTABLE_TODAY`) | Validation, probabilities, close dates, stage changes, delete rules & cascades, card positions & renumbering, timelines, dashboard math, seed coverage, 500-row performance, DB isolation (98 tests) |
-| Frontend unit | `vitest run` (`Testing Library`) | Formatting, badges, query loading/404/error states, data table search/sort/actions, delete confirmation wording, forms validation, contact filter, timeline, pipeline totals & rollback, dashboard summary sentence (36 tests) |
+| Backend unit and API | `uv run pytest` + `pytest-cov` (temporary DB, fixed `ACCOUNTABLE_TODAY`, ≥80% coverage) | Validation, probabilities, close dates, stage changes, delete rules & cascades, card positions & renumbering, timelines, dashboard math, seed coverage, 500-row performance, DB isolation (98 tests) |
+| Frontend unit | `vitest run --coverage` (`Testing Library`, `@vitest/coverage-v8`, ≥80% coverage) | Formatting, badges, query loading/404/error states, data table search/sort/actions, delete confirmation wording, forms validation, contact filter, timeline, pipeline totals & rollback, dashboard charts/panels/summary, API client/hooks, pages (103 tests) |
 | End to end | `playwright test` (installed Chrome, isolated ports 8100/5180 & temp DB) | First load, CRUD & persistence across refresh and fresh backend startup, linked record pages, activities & follow-ups, pipeline drag between/within columns, Won/Lost panels, move rollback, dashboard figures & chart tooltips, keyboard navigation & Escape, offline bundled fonts, error recovery (13 tests) |

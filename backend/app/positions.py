@@ -18,10 +18,8 @@ MIN_GAP = 1e-6
 
 def position_between(before: float | None, after: float | None) -> float | None:
     """The position between the card above (before) and below (after), or None if the gap is too small."""
-    if before is None and after is None:
-        return 1.0
     if before is None:
-        return after - 1.0
+        return 1.0 if after is None else after - 1.0
     if after is None:
         return before + 1.0
     if after - before < MIN_GAP:
@@ -49,6 +47,7 @@ def place(conn: Connection, deal_id: int, stage: str, before_id: int | None, aft
     if pos is None:
         renumber(conn, stage)
         pos = position_between(_position_of(conn, before_id), _position_of(conn, after_id))
+        assert pos is not None
     conn.execute(update(db.deals).where(db.deals.c.id == deal_id).values(stage=stage, position=pos))
     return pos
 

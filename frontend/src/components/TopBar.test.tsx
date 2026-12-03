@@ -10,7 +10,14 @@ describe('TopBar', () => {
       </MemoryRouter>,
     );
     const names = screen.getAllByRole('link').map((a) => a.textContent);
-    expect(names).toEqual(['Accountable', 'Dashboard', 'Pipeline', 'Deals', 'Contacts', 'Organizations']);
+    expect(names).toEqual([
+      'Accountable',
+      'Dashboard',
+      'Pipeline',
+      'Deals',
+      'Contacts',
+      'Organizations',
+    ]);
     expect(screen.getByRole('link', { name: 'Pipeline' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
   });

@@ -2,7 +2,14 @@ import type { Deal, StageKey } from '../api/types';
 
 export const OPEN_STAGES: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation'];
 export const CLOSED_STAGES: StageKey[] = ['won', 'lost'];
-export const ALL_STAGES: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
+export const ALL_STAGES: StageKey[] = [
+  'new',
+  'qualified',
+  'proposal',
+  'negotiation',
+  'won',
+  'lost',
+];
 
 export const DEFAULT_PROBABILITIES: Record<StageKey, number> = {
   new: 10,
@@ -125,8 +132,10 @@ export function applyDealMove(
     .filter((d) => d.stage === targetStage && d.id !== dealId)
     .sort((a, b) => a.position - b.position || a.id - b.id);
 
-  const beforeDeal = beforeId !== null ? othersInTarget.find((d) => d.id === beforeId) ?? null : null;
-  const afterDeal = afterId !== null ? othersInTarget.find((d) => d.id === afterId) ?? null : null;
+  const beforeDeal =
+    beforeId !== null ? (othersInTarget.find((d) => d.id === beforeId) ?? null) : null;
+  const afterDeal =
+    afterId !== null ? (othersInTarget.find((d) => d.id === afterId) ?? null) : null;
 
   let newPos = 1;
   if (!beforeDeal && !afterDeal) newPos = 1;

@@ -29,7 +29,10 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation(_request: Request, exc: RequestValidationError):
         errors = [
-            {"field": next((str(p) for p in e["loc"] if p not in ("body", "path", "query")), ""), "message": _message(e)}
+            {
+                "field": next((str(p) for p in e["loc"] if p not in ("body", "path", "query")), ""),
+                "message": _message(e),
+            }
             for e in exc.errors()
         ]
         first = errors[0] if errors else {"field": "", "message": "Invalid request"}

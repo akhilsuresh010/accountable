@@ -1,4 +1,15 @@
-import { dueLabel, formatDate, money, overdueText, parseMoney, percent, shortDate, shortMoney, longDate, dayHeading } from './format';
+import {
+  dueLabel,
+  formatDate,
+  money,
+  overdueText,
+  parseMoney,
+  percent,
+  shortDate,
+  shortMoney,
+  longDate,
+  dayHeading,
+} from './format';
 
 describe('money (spec 3.2)', () => {
   it('always shows the currency', () => {

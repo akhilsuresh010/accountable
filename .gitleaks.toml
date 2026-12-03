@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow git-ignored .env files and local tool/dependency directories"
+paths = [
+  '''^\.env$''',
+  '''^\.env\..+$''',
+  '''^\.venv/''',
+  '''^node_modules/''',
+  '''^frontend/node_modules/''',
+  '''^frontend/dist/''',
+  '''^frontend/coverage/''',
+]

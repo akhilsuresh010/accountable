@@ -60,7 +60,8 @@ export default function FollowUpsPanel({ dueNow, comingUp, today }: FollowUpsPan
           {items.map((t) => {
             const href = t.deal_id ? `/deals/${t.deal_id}` : `/contacts/${t.contact_id}`;
             const label = t.deal_name || t.contact_name || 'Record';
-            const pillCls = t.status === 'overdue' ? 'overdue' : t.status === 'today' ? 'today' : '';
+            const pillCls =
+              t.status === 'overdue' ? 'overdue' : t.status === 'today' ? 'today' : '';
             return (
               <div key={t.id} className="fu">
                 <button

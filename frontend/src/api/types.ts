@@ -4,7 +4,12 @@ export type StatusKey = 'lead' | 'qualified' | 'customer';
 export type ActivityType = 'note' | 'call' | 'email';
 export type TaskStatus = 'overdue' | 'today' | 'upcoming' | null;
 
-export interface Stage { key: StageKey; name: string; probability: number; open: boolean }
+export interface Stage {
+  key: StageKey;
+  name: string;
+  probability: number;
+  open: boolean;
+}
 export interface Meta {
   stages: Stage[];
   statuses: { key: StatusKey; name: string }[];
@@ -91,18 +96,37 @@ export interface Dashboard {
   follow_ups: { due_now: Task[]; coming_up: Task[] };
 }
 
-export interface OrganizationIn { name: string; website: string | null; industry: string | null; notes: string | null }
+export interface OrganizationIn {
+  name: string;
+  website: string | null;
+  industry: string | null;
+  notes: string | null;
+}
 export interface ContactIn {
-  name: string; email: string | null; phone: string | null; job_title: string | null;
-  organization_id: number | null; status: StatusKey;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  job_title: string | null;
+  organization_id: number | null;
+  status: StatusKey;
 }
 export interface DealIn {
-  name: string; organization_id: number | null; main_contact_id: number | null; stage: StageKey;
-  value_cents: number; probability: number | null; close_date: string | null;
+  name: string;
+  organization_id: number | null;
+  main_contact_id: number | null;
+  stage: StageKey;
+  value_cents: number;
+  probability: number | null;
+  close_date: string | null;
 }
 export interface ActivityIn {
-  type: ActivityType; description: string; occurred_at: string | null;
-  contact_id: number | null; deal_id: number | null; follow_up_date: string | null; done: boolean;
+  type: ActivityType;
+  description: string;
+  occurred_at: string | null;
+  contact_id: number | null;
+  deal_id: number | null;
+  follow_up_date: string | null;
+  done: boolean;
 }
 
 export type Kind = 'organizations' | 'contacts' | 'deals';

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Response
 from sqlalchemy import delete, func, insert, select, update
 
-from .. import db, rules
+from .. import rules
 from ..queries import Conn, c, contact_rows, d, deal_rows, o, require_row
 from ..schemas import OrganizationIn
 
@@ -13,9 +13,16 @@ _open = d.c.stage.in_(rules.OPEN_STAGES)
 LIST_QUERY = select(
     o,
     select(func.count()).where(c.c.organization_id == o.c.id).correlate(o).scalar_subquery().label("contact_count"),
-    select(func.count()).where(d.c.organization_id == o.c.id, _open).correlate(o).scalar_subquery().label("open_deal_count"),
+    select(func.count())
+    .where(d.c.organization_id == o.c.id, _open)
+    .correlate(o)
+    .scalar_subquery()
+    .label("open_deal_count"),
     select(func.coalesce(func.sum(d.c.value_cents), 0))
-    .where(d.c.organization_id == o.c.id, _open).correlate(o).scalar_subquery().label("open_value_cents"),
+    .where(d.c.organization_id == o.c.id, _open)
+    .correlate(o)
+    .scalar_subquery()
+    .label("open_value_cents"),
 )
 
 
@@ -62,11 +69,17 @@ def delete_organization(org_id: int, conn=Conn):
 @router.get("/{org_id}/related")
 def related(org_id: int, conn=Conn):
     require_row(conn, o, org_id, "Organization")
-    return {"contacts": contact_rows(conn, c.c.organization_id == org_id), "deals": deal_rows(conn, d.c.organization_id == org_id)}
+    return {
+        "contacts": contact_rows(conn, c.c.organization_id == org_id),
+        "deals": deal_rows(conn, d.c.organization_id == org_id),
+    }
 
 
 @router.get("/{org_id}/delete-impact")
 def delete_impact(org_id: int, conn=Conn):
     row = require_row(conn, o, org_id, "Organization")
-    count = lambda table, col: conn.execute(select(func.count()).select_from(table).where(col == org_id)).scalar_one()
+
+    def count(table, col) -> int:
+        return conn.execute(select(func.count()).select_from(table).where(col == org_id)).scalar_one()
+
     return {"name": row.name, "contacts": count(c, c.c.organization_id), "deals": count(d, d.c.organization_id)}

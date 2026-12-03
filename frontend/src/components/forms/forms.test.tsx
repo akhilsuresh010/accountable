@@ -59,7 +59,10 @@ describe('forms (R-DATA-7, R-DATA-9, R-ACT-1)', () => {
 
   it('preserves original occurred_at timestamp when editing an activity', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ id: 7 }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      new Response(JSON.stringify({ id: 7 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
     wrap(
       <ActivityForm
@@ -89,7 +92,9 @@ describe('forms (R-DATA-7, R-DATA-9, R-ACT-1)', () => {
     await userEvent.type(desc, 'Updated call');
     await userEvent.click(screen.getByRole('button', { name: 'Save activity' }));
 
-    const putCall = fetchSpy.mock.calls.find(([url, init]) => String(url).includes('/api/activities/7') && init?.method === 'PUT');
+    const putCall = fetchSpy.mock.calls.find(
+      ([url, init]) => String(url).includes('/api/activities/7') && init?.method === 'PUT',
+    );
     expect(putCall).toBeTruthy();
     const sent = JSON.parse(String(putCall![1]!.body));
     expect(sent.occurred_at).toBe('2026-11-28T09:15:30');

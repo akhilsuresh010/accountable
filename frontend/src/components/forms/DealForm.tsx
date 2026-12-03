@@ -87,7 +87,12 @@ export default function DealForm({
     [orgsQuery.data],
   );
   const contactOptions = useMemo(
-    () => (contactsQuery.data ?? []).map((c) => ({ id: c.id, label: c.name, hint: c.organization_name })),
+    () =>
+      (contactsQuery.data ?? []).map((c) => ({
+        id: c.id,
+        label: c.name,
+        hint: c.organization_name,
+      })),
     [contactsQuery.data],
   );
 
@@ -114,7 +119,6 @@ export default function DealForm({
 
   useEffect(() => {
     if (open) {
-      setFormError(null);
       const st = initial?.stage ?? initialStage;
       reset({
         name: initial?.name ?? '',
@@ -131,6 +135,11 @@ export default function DealForm({
 
   const stageReg = register('stage');
 
+  function handleClose() {
+    setFormError(null);
+    onClose();
+  }
+
   async function onSubmit(values: FormValues) {
     setFormError(null);
     const cents = parseMoney(values.value) ?? 0;
@@ -146,21 +155,32 @@ export default function DealForm({
     try {
       await save.mutateAsync({ id: initial?.id, body });
       toast('Deal saved');
-      onClose();
+      handleClose();
     } catch (err) {
       setFormError(
-        applyApiErrors(err, setError, (field) => (field === 'value_cents' ? 'value' : (field as keyof FormValues))),
+        applyApiErrors(err, setError, (field) =>
+          field === 'value_cents' ? 'value' : (field as keyof FormValues),
+        ),
       );
     }
   }
 
   return (
-    <FormDialog open={open} title={initial ? `Edit ${initial.name}` : 'Add deal'} onClose={onClose}>
+    <FormDialog
+      open={open}
+      title={initial ? `Edit ${initial.name}` : 'Add deal'}
+      onClose={handleClose}
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form">
           <div className="field full">
             <label htmlFor="deal-name">Name</label>
-            <input id="deal-name" className="input" aria-invalid={!!errors.name} {...register('name')} />
+            <input
+              id="deal-name"
+              className="input"
+              aria-invalid={!!errors.name}
+              {...register('name')}
+            />
             {errors.name && <span className="error">{errors.name.message}</span>}
           </div>
           <div className="field">
@@ -258,10 +278,14 @@ export default function DealForm({
           </p>
         )}
         <div className="dialog-actions">
-          <button type="button" className="btn btn-plain" onClick={onClose}>
+          <button type="button" className="btn btn-plain" onClick={handleClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting || save.isPending}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting || save.isPending}
+          >
             Save deal
           </button>
         </div>

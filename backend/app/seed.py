@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import random
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 
 from sqlalchemy import insert
+from sqlalchemy.engine import Connection
 
 from . import db, rules
 
@@ -202,6 +204,12 @@ def _spread(start: date, end: date, steps: int) -> list[date]:
     return [start + timedelta(days=round(span * (i + 1) / steps)) for i in range(steps)]
 
 
+def _insert_id(conn: Connection, stmt) -> int:
+    pk = conn.execute(stmt).inserted_primary_key
+    assert pk is not None
+    return int(pk[0])
+
+
 def seed() -> None:
     """Delete all data and load the sample data."""
     today = rules.today()
@@ -215,26 +223,36 @@ def seed() -> None:
         for i, (name, industry, slug) in enumerate(ORGS):
             t = _at(today - timedelta(days=400 - i * 7), 9)
             org_ids.append(
-                conn.execute(
+                _insert_id(
+                    conn,
                     insert(db.organizations).values(
-                        name=name, industry=industry, website=f"https://www.{slug}.example.com",
-                        notes=ORG_NOTES.get(i), created_at=t, updated_at=t,
-                    )
-                ).inserted_primary_key[0]
+                        name=name,
+                        industry=industry,
+                        website=f"https://www.{slug}.example.com",
+                        notes=ORG_NOTES.get(i),
+                        created_at=t,
+                        updated_at=t,
+                    ),
+                )
             )
 
         contact_ids: dict[str, int] = {}
         for i, (name, job, org, status) in enumerate(CONTACTS):
             domain = f"{ORGS[org][2]}.example.com" if org is not None else "mail.example.com"
             t = _at(today - timedelta(days=380 - i * 5), 10)
-            contact_ids[name] = conn.execute(
+            contact_ids[name] = _insert_id(
+                conn,
                 insert(db.contacts).values(
-                    name=name, job_title=job, status=status, email=_email(name, domain),
+                    name=name,
+                    job_title=job,
+                    status=status,
+                    email=_email(name, domain),
                     phone=None if i % 7 == 3 else f"+1 555 01{i:02d}",
                     organization_id=org_ids[org] if org is not None else None,
-                    created_at=t, updated_at=t,
-                )
-            ).inserted_primary_key[0]
+                    created_at=t,
+                    updated_at=t,
+                ),
+            )
 
         positions: dict[str, float] = {}
         deal_ids: dict[str, int] = {}
@@ -243,20 +261,29 @@ def seed() -> None:
         def add_deal(name, org, contact, stage, dollars, close, probability, history, created, changed):
             positions[stage] = positions.get(stage, 0.0) + 1.0
             t = _at(created, 9)
-            deal_id = conn.execute(
+            deal_id = _insert_id(
+                conn,
                 insert(db.deals).values(
-                    name=name, organization_id=org_ids[org],
+                    name=name,
+                    organization_id=org_ids[org],
                     main_contact_id=contact_ids[contact] if contact else None,
-                    stage=stage, value_cents=dollars * 100,
+                    stage=stage,
+                    value_cents=dollars * 100,
                     probability=rules.default_probability(stage) if probability is None else probability,
-                    close_date=close, position=positions[stage], created_at=t, updated_at=t,
-                )
-            ).inserted_primary_key[0]
+                    close_date=close,
+                    position=positions[stage],
+                    created_at=t,
+                    updated_at=t,
+                ),
+            )
             path = history + [stage]
-            for k, (src, dst) in enumerate(zip(path, path[1:])):
+            for k, (src, dst) in enumerate(pairwise(path)):
                 conn.execute(
                     insert(db.stage_changes).values(
-                        deal_id=deal_id, from_stage=src, to_stage=dst, changed_at=_at(changed[k], 8 + (k * 3) % 9, 10 + k * 7),
+                        deal_id=deal_id,
+                        from_stage=src,
+                        to_stage=dst,
+                        changed_at=_at(changed[k], 8 + (k * 3) % 9, 10 + k * 7),
                     )
                 )
             deal_ids[name] = deal_id
@@ -266,7 +293,9 @@ def seed() -> None:
             created = today - timedelta(days=25 + (i * 11) % 100)
             last_move = today - timedelta(days=1 + i % 6)
             changed = _spread(created, last_move, len(history))
-            add_deal(name, org, contact, stage, dollars, today + timedelta(days=close_in), prob, history, created, changed)
+            add_deal(
+                name, org, contact, stage, dollars, today + timedelta(days=close_in), prob, history, created, changed
+            )
 
         for i, (name, org, contact, stage, dollars, months_back, history) in enumerate(CLOSED_DEALS):
             if months_back == 0:
@@ -281,10 +310,15 @@ def seed() -> None:
         def add_activity(kind, text, occurred, *, deal=None, contact=None, follow_up=None, done=False):
             conn.execute(
                 insert(db.activities).values(
-                    type=kind, description=text, occurred_at=occurred,
+                    type=kind,
+                    description=text,
+                    occurred_at=occurred,
                     deal_id=deal_ids[deal] if deal else None,
                     contact_id=contact_ids[contact] if contact else None,
-                    follow_up_date=follow_up, done=done, created_at=occurred, updated_at=occurred,
+                    follow_up_date=follow_up,
+                    done=done,
+                    created_at=occurred,
+                    updated_at=occurred,
                 )
             )
 
@@ -301,12 +335,17 @@ def seed() -> None:
         for i, (name, *_rest) in enumerate(CONTACTS):
             if i % 2 == 0:
                 kind = rng.choice(("note", "call", "email"))
-                add_activity(kind, rng.choice(TEXTS[kind]), random_time(today - timedelta(days=90), today - timedelta(days=1)), contact=name)
+                occurred = random_time(today - timedelta(days=90), today - timedelta(days=1))
+                add_activity(kind, rng.choice(TEXTS[kind]), occurred, contact=name)
 
         for k, (kind, text, target, target_kind, occurred, follow_up, done) in enumerate(FOLLOW_UPS):
             when = _at(today + timedelta(days=occurred), 9 + k % 8, 30)
             add_activity(
-                kind, text, when, follow_up=today + timedelta(days=follow_up), done=done,
+                kind,
+                text,
+                when,
+                follow_up=today + timedelta(days=follow_up),
+                done=done,
                 **{target_kind: target},
             )
 

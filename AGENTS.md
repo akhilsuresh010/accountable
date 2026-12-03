@@ -12,6 +12,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Commands
 
+- `npm run check`: runs all checks across the repo (`prettier --check`, `eslint`, `ruff format --check`, `ruff check`, `tsc -b`, `ty check`, `gitleaks`, and `npm test` with ≥80% unit test coverage) and fails if any fail. On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run check`.
+- `npm run check:quick`: runs all checks above without the Playwright end-to-end tests.
+- `npm run format`: auto-formats frontend (`prettier --write`) and backend (`ruff format`).
 - `npm test`: runs all backend unit/API tests (`uv run pytest`), frontend unit tests (`vitest run`), and Playwright end-to-end tests (`playwright test`), failing if any fail. On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd test`.
 - `npm run dev`: starts backend (`http://127.0.0.1:8000`) and frontend (`http://localhost:5173`).
 - `npm run seed`: resets the database to sample data.

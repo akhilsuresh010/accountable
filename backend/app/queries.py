@@ -42,9 +42,9 @@ def require_row(conn: Connection, table, record_id: int, kind: str):
 
 # Deals --------------------------------------------------------------------
 
-DEAL_QUERY = select(
-    d, o.c.name.label("organization_name"), c.c.name.label("main_contact_name")
-).select_from(d.outerjoin(o, d.c.organization_id == o.c.id).outerjoin(c, d.c.main_contact_id == c.c.id))
+DEAL_QUERY = select(d, o.c.name.label("organization_name"), c.c.name.label("main_contact_name")).select_from(
+    d.outerjoin(o, d.c.organization_id == o.c.id).outerjoin(c, d.c.main_contact_id == c.c.id)
+)
 
 
 def deal_out(row) -> dict:
@@ -79,9 +79,9 @@ def contact_rows(conn: Connection, *where) -> list[dict]:
 
 # Activities and timelines -------------------------------------------------
 
-ACTIVITY_QUERY = select(
-    a, d.c.name.label("deal_name"), c.c.name.label("contact_name")
-).select_from(a.outerjoin(d, a.c.deal_id == d.c.id).outerjoin(c, a.c.contact_id == c.c.id))
+ACTIVITY_QUERY = select(a, d.c.name.label("deal_name"), c.c.name.label("contact_name")).select_from(
+    a.outerjoin(d, a.c.deal_id == d.c.id).outerjoin(c, a.c.contact_id == c.c.id)
+)
 
 STAGE_QUERY = select(sc, d.c.name.label("deal_name")).select_from(sc.join(d, sc.c.deal_id == d.c.id))
 

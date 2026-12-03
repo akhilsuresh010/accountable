@@ -70,13 +70,15 @@ export default function DealCard({ deal, onOpen }: DealCardProps) {
   };
 
   return (
-    <article
+    <div
       ref={setNodeRef}
       style={style}
       className={`dc ${isDragging ? 'dragging' : ''}`}
       data-deal-id={deal.id}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       onClick={() => onOpen(deal)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && e.target === e.currentTarget) {
@@ -86,6 +88,6 @@ export default function DealCard({ deal, onOpen }: DealCardProps) {
       }}
     >
       <DealCardBody deal={deal} />
-    </article>
+    </div>
   );
 }

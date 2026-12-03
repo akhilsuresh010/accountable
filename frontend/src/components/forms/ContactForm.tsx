@@ -36,7 +36,12 @@ interface ContactFormProps {
   onClose: () => void;
 }
 
-export default function ContactForm({ open, initial, initialOrgId = null, onClose }: ContactFormProps) {
+export default function ContactForm({
+  open,
+  initial,
+  initialOrgId = null,
+  onClose,
+}: ContactFormProps) {
   const save = useSave('contacts');
   const orgsQuery = useOrganizations();
   const metaQuery = useMeta();
@@ -70,7 +75,6 @@ export default function ContactForm({ open, initial, initialOrgId = null, onClos
 
   useEffect(() => {
     if (open) {
-      setFormError(null);
       reset({
         name: initial?.name ?? '',
         email: initial?.email ?? '',
@@ -81,6 +85,11 @@ export default function ContactForm({ open, initial, initialOrgId = null, onClos
       });
     }
   }, [open, initial, initialOrgId, reset]);
+
+  function handleClose() {
+    setFormError(null);
+    onClose();
+  }
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -95,19 +104,28 @@ export default function ContactForm({ open, initial, initialOrgId = null, onClos
     try {
       await save.mutateAsync({ id: initial?.id, body });
       toast('Contact saved');
-      onClose();
+      handleClose();
     } catch (err) {
       setFormError(applyApiErrors(err, setError));
     }
   }
 
   return (
-    <FormDialog open={open} title={initial ? `Edit ${initial.name}` : 'Add contact'} onClose={onClose}>
+    <FormDialog
+      open={open}
+      title={initial ? `Edit ${initial.name}` : 'Add contact'}
+      onClose={handleClose}
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form">
           <div className="field full">
             <label htmlFor="contact-name">Name</label>
-            <input id="contact-name" className="input" aria-invalid={!!errors.name} {...register('name')} />
+            <input
+              id="contact-name"
+              className="input"
+              aria-invalid={!!errors.name}
+              {...register('name')}
+            />
             {errors.name && <span className="error">{errors.name.message}</span>}
           </div>
           <div className="field">
@@ -165,10 +183,14 @@ export default function ContactForm({ open, initial, initialOrgId = null, onClos
           </p>
         )}
         <div className="dialog-actions">
-          <button type="button" className="btn btn-plain" onClick={onClose}>
+          <button type="button" className="btn btn-plain" onClick={handleClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting || save.isPending}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting || save.isPending}
+          >
             Save contact
           </button>
         </div>

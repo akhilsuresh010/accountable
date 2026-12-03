@@ -37,18 +37,26 @@ export default function Combobox({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = q
-      ? options.filter((o) => o.label.toLowerCase().includes(q) || (o.hint ?? '').toLowerCase().includes(q))
+      ? options.filter(
+          (o) => o.label.toLowerCase().includes(q) || (o.hint ?? '').toLowerCase().includes(q),
+        )
       : options;
     return [{ id: null as number | null, label: noneLabel, hint: null }, ...list];
   }, [options, query, noneLabel]);
 
   useEffect(() => {
     if (open) {
-      setQuery('');
-      setHl(0);
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
+
+  function handleOpenChange(next: boolean) {
+    if (next) {
+      setQuery('');
+      setHl(0);
+    }
+    setOpen(next);
+  }
 
   function pick(next: number | null) {
     onChange(next);
@@ -56,7 +64,7 @@ export default function Combobox({
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger asChild>
         <button
           id={id}
@@ -65,7 +73,9 @@ export default function Combobox({
           aria-haspopup="listbox"
           aria-expanded={open}
         >
-          <span className={selected ? undefined : 'muted'}>{selected ? selected.label : placeholder}</span>
+          <span className={selected ? undefined : 'muted'}>
+            {selected ? selected.label : placeholder}
+          </span>
           <ChevronDown size={14} aria-hidden="true" style={{ opacity: 0.6 }} />
         </button>
       </Popover.Trigger>
@@ -99,17 +109,25 @@ export default function Combobox({
           />
           <div role="listbox" aria-label={label}>
             {filtered.map((opt, idx) => (
-              <div
+              <button
                 key={opt.id ?? 'none'}
+                type="button"
                 role="option"
                 aria-selected={opt.id === value}
                 className={idx === hl ? 'hl' : undefined}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  border: 0,
+                  background: idx === hl || opt.id === value ? 'var(--page)' : 'transparent',
+                }}
                 onMouseEnter={() => setHl(idx)}
                 onClick={() => pick(opt.id)}
               >
                 <span>{opt.label}</span>
                 {opt.hint ? <span className="muted small"> · {opt.hint}</span> : null}
-              </div>
+              </button>
             ))}
             {filtered.length === 1 && query.trim() !== '' ? (
               <div className="muted small" style={{ padding: '6px 10px' }}>

@@ -69,7 +69,6 @@ export default function ActivityForm({
 
   useEffect(() => {
     if (open) {
-      setFormError(null);
       reset({
         type: initial?.type ?? 'note',
         description: initial?.description ?? '',
@@ -79,6 +78,11 @@ export default function ActivityForm({
       });
     }
   }, [open, initial, today, reset]);
+
+  function handleClose() {
+    setFormError(null);
+    onClose();
+  }
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -100,14 +104,18 @@ export default function ActivityForm({
     try {
       await save.mutateAsync({ id: initial?.id, body });
       toast('Activity saved');
-      onClose();
+      handleClose();
     } catch (err) {
       setFormError(applyApiErrors(err, setError));
     }
   }
 
   return (
-    <FormDialog open={open} title={initial ? 'Edit activity' : 'Log activity'} onClose={onClose}>
+    <FormDialog
+      open={open}
+      title={initial ? 'Edit activity' : 'Log activity'}
+      onClose={handleClose}
+    >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="form">
           <div className="field">
@@ -133,12 +141,22 @@ export default function ActivityForm({
           </div>
           <div className="field full">
             <label htmlFor="act-desc">Description</label>
-            <textarea id="act-desc" className="textarea" aria-invalid={!!errors.description} {...register('description')} />
+            <textarea
+              id="act-desc"
+              className="textarea"
+              aria-invalid={!!errors.description}
+              {...register('description')}
+            />
             {errors.description && <span className="error">{errors.description.message}</span>}
           </div>
           <div className="field">
             <label htmlFor="act-followup">Follow-up date</label>
-            <input id="act-followup" type="date" className="input mono" {...register('follow_up_date')} />
+            <input
+              id="act-followup"
+              type="date"
+              className="input mono"
+              {...register('follow_up_date')}
+            />
           </div>
           {followUpDate ? (
             <div className="field" style={{ justifyContent: 'flex-end' }}>
@@ -155,10 +173,14 @@ export default function ActivityForm({
           </p>
         )}
         <div className="dialog-actions">
-          <button type="button" className="btn btn-plain" onClick={onClose}>
+          <button type="button" className="btn btn-plain" onClick={handleClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting || save.isPending}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting || save.isPending}
+          >
             Save activity
           </button>
         </div>

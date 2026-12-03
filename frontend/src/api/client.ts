@@ -28,7 +28,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 422 && data) throw new ApiError(422, data.message, data.field, data.errors ?? []);
+    if (response.status === 422 && data)
+      throw new ApiError(422, data.message, data.field, data.errors ?? []);
     if (response.status === 404) throw new ApiError(404, 'That record no longer exists.');
     throw new ApiError(response.status, UNREACHABLE);
   }

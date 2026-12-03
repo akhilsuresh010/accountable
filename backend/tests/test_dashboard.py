@@ -33,12 +33,18 @@ def dash(client, engine):
         at = datetime(2026, 11, 1, 9)
         ids = {}
         for name, fu, done in [
-            ("A1", "2026-11-25", False), ("A2", "2026-11-30", False), ("A3", "2026-11-20", True),
-            ("A4", "2026-12-01", False), ("A5", "2026-12-05", False), ("A6", "2026-12-15", False),
-            ("A7", "2026-12-16", False), ("A8", None, False),
+            ("A1", "2026-11-25", False),
+            ("A2", "2026-11-30", False),
+            ("A3", "2026-11-20", True),
+            ("A4", "2026-12-01", False),
+            ("A5", "2026-12-05", False),
+            ("A6", "2026-12-15", False),
+            ("A7", "2026-12-16", False),
+            ("A8", None, False),
         ]:
-            ids[name] = f.activity(conn, description=name, contact_id=c, occurred_at=at,
-                                   follow_up_date=d(fu) if fu else None, done=done)
+            ids[name] = f.activity(
+                conn, description=name, contact_id=c, occurred_at=at, follow_up_date=d(fu) if fu else None, done=done
+            )
     return client.get("/api/dashboard").json()
 
 

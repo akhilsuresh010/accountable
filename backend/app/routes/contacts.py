@@ -63,5 +63,8 @@ def contact_timeline(contact_id: int, conn=Conn):
 @router.get("/{contact_id}/delete-impact")
 def delete_impact(contact_id: int, conn=Conn):
     row = require_row(conn, c, contact_id, "Contact")
-    count = lambda table, col: conn.execute(select(func.count()).select_from(table).where(col == contact_id)).scalar_one()
+
+    def count(table, col) -> int:
+        return conn.execute(select(func.count()).select_from(table).where(col == contact_id)).scalar_one()
+
     return {"name": row.name, "activities": count(a, a.c.contact_id), "deals": count(d, d.c.main_contact_id)}

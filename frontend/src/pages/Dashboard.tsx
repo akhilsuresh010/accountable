@@ -16,13 +16,23 @@ function DashboardSkeleton() {
         <div className="skeleton" style={{ height: 280 }} />
       </div>
       <div className="grid3">
-        <div className="panel panel-pad"><div className="skeleton" style={{ height: 220 }} /></div>
-        <div className="panel panel-pad"><div className="skeleton" style={{ height: 220 }} /></div>
-        <div className="panel panel-pad"><div className="skeleton" style={{ height: 220 }} /></div>
+        <div className="panel panel-pad">
+          <div className="skeleton" style={{ height: 220 }} />
+        </div>
+        <div className="panel panel-pad">
+          <div className="skeleton" style={{ height: 220 }} />
+        </div>
+        <div className="panel panel-pad">
+          <div className="skeleton" style={{ height: 220 }} />
+        </div>
       </div>
       <div className="grid2">
-        <div className="panel panel-pad"><div className="skeleton" style={{ height: 220 }} /></div>
-        <div className="panel panel-pad"><div className="skeleton" style={{ height: 220 }} /></div>
+        <div className="panel panel-pad">
+          <div className="skeleton" style={{ height: 220 }} />
+        </div>
+        <div className="panel panel-pad">
+          <div className="skeleton" style={{ height: 220 }} />
+        </div>
       </div>
     </div>
   );
@@ -69,7 +79,9 @@ export default function Dashboard() {
                     </div>
                     <div className="hf">
                       <div className="l">Overdue follow-ups</div>
-                      <div className={`v ${h.overdue_count > 0 ? 'alert' : ''}`}>{h.overdue_count}</div>
+                      <div className={`v ${h.overdue_count > 0 ? 'alert' : ''}`}>
+                        {h.overdue_count}
+                      </div>
                       <div className="c">{plural(h.late_deal_count, 'deal')} running late</div>
                     </div>
                   </div>

@@ -2,26 +2,30 @@ import * as Dialog from '@radix-ui/react-dialog';
 import type { DeleteImpact, Kind } from '../api/types';
 import { plural } from '../lib/format';
 
-export function impactSentence(kind: Kind, impact: DeleteImpact): string {
-  if (kind === 'organizations') {
-    const contacts = impact.contacts ?? 0;
-    const deals = impact.deals ?? 0;
-    if (contacts === 0 && deals === 0) return 'Nothing else is linked to it.';
-    const parts = [
-      contacts > 0 ? plural(contacts, 'contact') : null,
-      deals > 0 ? plural(deals, 'deal') : null,
-    ].filter(Boolean);
-    return `Its ${parts.join(' and ')} will be kept, with no organization.`;
-  }
-  if (kind === 'contacts') {
-    const activities = impact.activities ?? 0;
-    const deals = impact.deals ?? 0;
-    if (activities === 0 && deals === 0) return 'Nothing else is linked to them.';
-    const sentences: string[] = [];
-    if (activities > 0) sentences.push(`Their ${plural(activities, 'activity', 'activities')} will be deleted.`);
-    if (deals > 0) sentences.push(`Their ${plural(deals, 'deal')} will be kept, with no main contact.`);
-    return sentences.join(' ');
-  }
+function orgImpact(impact: DeleteImpact): string {
+  const contacts = impact.contacts ?? 0;
+  const deals = impact.deals ?? 0;
+  if (contacts === 0 && deals === 0) return 'Nothing else is linked to it.';
+  const parts = [
+    contacts > 0 ? plural(contacts, 'contact') : null,
+    deals > 0 ? plural(deals, 'deal') : null,
+  ].filter(Boolean);
+  return `Its ${parts.join(' and ')} will be kept, with no organization.`;
+}
+
+function contactImpact(impact: DeleteImpact): string {
+  const activities = impact.activities ?? 0;
+  const deals = impact.deals ?? 0;
+  if (activities === 0 && deals === 0) return 'Nothing else is linked to them.';
+  const sentences: string[] = [];
+  if (activities > 0)
+    sentences.push(`Their ${plural(activities, 'activity', 'activities')} will be deleted.`);
+  if (deals > 0)
+    sentences.push(`Their ${plural(deals, 'deal')} will be kept, with no main contact.`);
+  return sentences.join(' ');
+}
+
+function dealImpact(impact: DeleteImpact): string {
   const activities = impact.activities ?? 0;
   const stageChanges = impact.stage_changes ?? 0;
   if (activities === 0 && stageChanges === 0) return 'Nothing else is linked to it.';
@@ -30,6 +34,12 @@ export function impactSentence(kind: Kind, impact: DeleteImpact): string {
     stageChanges > 0 ? plural(stageChanges, 'stage change') : null,
   ].filter(Boolean);
   return `Its ${parts.join(' and ')} will be deleted.`;
+}
+
+export function impactSentence(kind: Kind, impact: DeleteImpact): string {
+  if (kind === 'organizations') return orgImpact(impact);
+  if (kind === 'contacts') return contactImpact(impact);
+  return dealImpact(impact);
 }
 
 interface ConfirmDeleteProps {
@@ -42,7 +52,15 @@ interface ConfirmDeleteProps {
   onCancel: () => void;
 }
 
-export function ConfirmDelete({ open, noun, name, sentence, busy, onConfirm, onCancel }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  open,
+  noun,
+  name,
+  sentence,
+  busy,
+  onConfirm,
+  onCancel,
+}: ConfirmDeleteProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onCancel()}>
       <Dialog.Portal>

@@ -19,7 +19,12 @@ def test_stages_in_order_with_only_won_and_lost_closed():  # R-DATA-6
 
 def test_stage_probabilities():  # R-DATA-7
     assert {s["key"]: s["probability"] for s in rules.STAGES} == {
-        "new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0,
+        "new": 10,
+        "qualified": 25,
+        "proposal": 50,
+        "negotiation": 75,
+        "won": 100,
+        "lost": 0,
     }
     assert rules.default_probability("proposal") == 50
 
@@ -59,5 +64,8 @@ def test_furthest_stage():  # R-DASH-4
     assert rules.furthest_stage("qualified", [("new", "negotiation"), ("negotiation", "qualified")]) == "negotiation"
     assert rules.furthest_stage("won", [("negotiation", "won")]) == "won"
     # lost deals count up to the furthest open stage they reached
-    assert rules.furthest_stage("lost", [("new", "qualified"), ("qualified", "proposal"), ("proposal", "lost")]) == "proposal"
+    assert (
+        rules.furthest_stage("lost", [("new", "qualified"), ("qualified", "proposal"), ("proposal", "lost")])
+        == "proposal"
+    )
     assert rules.furthest_stage("lost", []) is None

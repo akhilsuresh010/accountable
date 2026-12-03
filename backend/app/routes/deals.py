@@ -88,7 +88,11 @@ def move_deal(deal_id: int, body: MoveIn, conn=Conn):
         if stage != body.stage or neighbour == deal_id:
             raise FieldError(field, "The card next to the drop is not in that column")
     if body.stage != deal.stage:
-        conn.execute(update(d).where(d.c.id == deal_id).values(**_change_stage(conn, deal_id, deal.stage, body.stage, deal.close_date), updated_at=rules.now()))
+        conn.execute(
+            update(d)
+            .where(d.c.id == deal_id)
+            .values(**_change_stage(conn, deal_id, deal.stage, body.stage, deal.close_date), updated_at=rules.now())
+        )
     positions.place(conn, deal_id, body.stage, body.before_id, body.after_id)
     return one_deal(conn, deal_id)
 
@@ -102,5 +106,8 @@ def deal_timeline(deal_id: int, conn=Conn):
 @router.get("/{deal_id}/delete-impact")
 def delete_impact(deal_id: int, conn=Conn):
     row = require_row(conn, d, deal_id, "Deal")
-    count = lambda table, col: conn.execute(select(func.count()).select_from(table).where(col == deal_id)).scalar_one()
+
+    def count(table, col) -> int:
+        return conn.execute(select(func.count()).select_from(table).where(col == deal_id)).scalar_one()
+
     return {"name": row.name, "activities": count(a, a.c.deal_id), "stage_changes": count(sc, sc.c.deal_id)}

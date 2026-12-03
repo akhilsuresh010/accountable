@@ -16,7 +16,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.kind === 'error' ? 'error' : ''}`}>{t.text}</div>
+          <div key={t.id} className={`toast ${t.kind === 'error' ? 'error' : ''}`}>
+            {t.text}
+          </div>
         ))}
       </div>
     </ToastContext.Provider>

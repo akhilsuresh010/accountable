@@ -104,9 +104,7 @@ activities = Table(
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint(_in("type", ACTIVITY_TYPES), name="ck_activities_type"),
-    CheckConstraint(
-        "(contact_id IS NULL) <> (deal_id IS NULL)", name="ck_activities_one_parent"
-    ),
+    CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)", name="ck_activities_one_parent"),
 )
 
 stage_changes = Table(

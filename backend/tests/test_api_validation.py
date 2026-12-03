@@ -12,8 +12,22 @@ def ids(engine):
 
 
 ORG = {"name": "Acme", "website": "https://acme.example.com", "industry": "Retail", "notes": ""}
-CONTACT = {"name": "Pat Lee", "email": "pat@acme.example.com", "phone": "", "job_title": "", "organization_id": None, "status": "lead"}
-DEAL = {"name": "Big deal", "stage": "new", "value_cents": 100000, "organization_id": None, "main_contact_id": None, "close_date": None}
+CONTACT = {
+    "name": "Pat Lee",
+    "email": "pat@acme.example.com",
+    "phone": "",
+    "job_title": "",
+    "organization_id": None,
+    "status": "lead",
+}
+DEAL = {
+    "name": "Big deal",
+    "stage": "new",
+    "value_cents": 100000,
+    "organization_id": None,
+    "main_contact_id": None,
+    "close_date": None,
+}
 
 
 @pytest.mark.parametrize(
@@ -39,7 +53,11 @@ DEAL = {"name": "Big deal", "stage": "new", "value_cents": 100000, "organization
         ("/api/activities", {"type": "call", "description": "", "contact_id": "{contact}"}, "description"),
         ("/api/activities", {"type": "meeting", "description": "Hi", "contact_id": "{contact}"}, "type"),
         ("/api/activities", {"type": "call", "description": "Hi"}, "contact_id"),
-        ("/api/activities", {"type": "call", "description": "Hi", "contact_id": "{contact}", "deal_id": "{deal}"}, "contact_id"),
+        (
+            "/api/activities",
+            {"type": "call", "description": "Hi", "contact_id": "{contact}", "deal_id": "{deal}"},
+            "contact_id",
+        ),
         ("/api/activities", {"type": "call", "description": "Hi", "deal_id": 999}, "deal_id"),
     ],
 )

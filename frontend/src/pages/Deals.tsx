@@ -48,7 +48,8 @@ export default function Deals() {
         id: 'close_date',
         header: 'Close date',
         value: (d) => d.close_date ?? '',
-        searchText: (d) => (d.close_date ? `${formatDate(d.close_date)}${d.is_late ? ' Late' : ''}` : ''),
+        searchText: (d) =>
+          d.close_date ? `${formatDate(d.close_date)}${d.is_late ? ' Late' : ''}` : '',
         numeric: true,
         cell: (d) => <CloseDate date={d.close_date} late={d.is_late} />,
       },

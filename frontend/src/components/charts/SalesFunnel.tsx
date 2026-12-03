@@ -35,7 +35,8 @@ export default function SalesFunnel({ funnel }: { funnel: FunnelItem[] }) {
         {funnel.map((f, idx) => {
           if (idx === 0) return <span key={f.stage} />;
           const prev = funnel[idx - 1]!;
-          const pct = prev.value_cents > 0 ? Math.round((f.value_cents / prev.value_cents) * 100) : 0;
+          const pct =
+            prev.value_cents > 0 ? Math.round((f.value_cents / prev.value_cents) * 100) : 0;
           return <span key={f.stage}>{pct}%</span>;
         })}
       </div>

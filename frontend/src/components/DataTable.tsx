@@ -73,7 +73,11 @@ export default function DataTable<T>({
           const row = info.row.original;
           if (c.cell) return c.cell(row);
           const v = c.value(row);
-          return v === null || v === undefined || v === '' ? <span className="muted">—</span> : String(v);
+          return v === null || v === undefined || v === '' ? (
+            <span className="muted">—</span>
+          ) : (
+            String(v)
+          );
         },
         meta: c,
       })),
@@ -147,7 +151,9 @@ export default function DataTable<T>({
                       <th
                         key={header.id}
                         className={meta.numeric ? 'num' : undefined}
-                        aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                        aria-sort={
+                          sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
+                        }
                       >
                         <button type="button" onClick={header.column.getToggleSortingHandler()}>
                           <span>{meta.header}</span>
@@ -184,7 +190,10 @@ export default function DataTable<T>({
                   >
                     {row.getVisibleCells().map((cell) => {
                       const meta = cell.column.columnDef.meta as Column<T>;
-                      const cls = [meta.numeric ? 'num' : '', meta.nameCol ? 'name' : ''].filter(Boolean).join(' ') || undefined;
+                      const cls =
+                        [meta.numeric ? 'num' : '', meta.nameCol ? 'name' : '']
+                          .filter(Boolean)
+                          .join(' ') || undefined;
                       return (
                         <td key={cell.id} className={cls}>
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}

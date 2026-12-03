@@ -10,12 +10,7 @@ interface PendingDelete {
   sentence: string;
 }
 
-export function useDeleteFlow(
-  kind: Kind,
-  noun: string,
-  label: string,
-  onDeleted?: () => void,
-) {
+export function useDeleteFlow(kind: Kind, noun: string, label: string, onDeleted?: () => void) {
   const del = useDelete(kind);
   const toast = useToast();
   const [target, setTarget] = useState<PendingDelete | null>(null);

@@ -21,7 +21,9 @@ export default function RecentActivityPanel({ entries, today }: RecentActivityPa
         <div className="feed">
           {entries.map((entry) => {
             const isStage = entry.kind === 'stage_change';
-            const href = entry.deal_id ? `/deals/${entry.deal_id}` : `/contacts/${entry.contact_id}`;
+            const href = entry.deal_id
+              ? `/deals/${entry.deal_id}`
+              : `/contacts/${entry.contact_id}`;
             const recordName = entry.deal_name || entry.contact_name || 'Record';
             return (
               <div key={`${entry.kind}-${entry.id}`} className="feed-entry">
@@ -32,7 +34,8 @@ export default function RecentActivityPanel({ entries, today }: RecentActivityPa
                   <div style={{ lineHeight: '20px' }}>
                     {isStage && entry.from_stage && entry.to_stage ? (
                       <>
-                        Moved from <StageBadge stage={entry.from_stage} /> to <StageBadge stage={entry.to_stage} />
+                        Moved from <StageBadge stage={entry.from_stage} /> to{' '}
+                        <StageBadge stage={entry.to_stage} />
                       </>
                     ) : (
                       entry.description
