@@ -20,4 +20,4 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `npm run dev`: starts backend (`http://127.0.0.1:8000`) and frontend (`http://localhost:5173`).
 - `npm run seed`: resets the database to sample data.
 
-Update `docs/STATUS.md` when you finish a piece of work
+Keep `docs/spec.md` (including token values and test counts) in sync with any implementation changes, and update `docs/STATUS.md` when you finish a piece of work.
