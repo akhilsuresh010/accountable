@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import TopBar from './components/TopBar';
+import { ThemeProvider } from './theme/theme';
 import Dashboard from './pages/Dashboard';
 import Pipeline from './pages/Pipeline';
 import Deals from './pages/Deals';
@@ -11,7 +12,7 @@ import DealPage from './pages/DealPage';
 
 export default function App() {
   return (
-    <>
+    <ThemeProvider>
       <TopBar />
       <main className="page">
         <Routes>
@@ -26,6 +27,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-    </>
+    </ThemeProvider>
   );
 }

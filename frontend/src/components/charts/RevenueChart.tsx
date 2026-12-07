@@ -39,22 +39,22 @@ export default function RevenueChart({ months }: { months: MonthPoint[] }) {
                 <stop offset="100%" stopColor="#06D6A0" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'rgba(7, 59, 76, 0.65)', fontSize: 12, fontFamily: 'var(--font-sans)' }}
+              tick={{ fill: 'var(--muted)', fontSize: 12, fontFamily: 'var(--font-sans)' }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               width={56}
               tickFormatter={(v: number) => shortMoney(v)}
-              tick={{ fill: 'rgba(7, 59, 76, 0.65)', fontSize: 12, fontFamily: 'var(--font-mono)' }}
+              tick={{ fill: 'var(--muted)', fontSize: 12, fontFamily: 'var(--font-mono)' }}
             />
             <Tooltip
-              cursor={{ stroke: 'rgba(7, 59, 76, 0.25)', strokeDasharray: '3 3' }}
+              cursor={{ stroke: 'var(--chart-cursor)', strokeDasharray: '3 3' }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0]!.payload as MonthPoint & { fullLabel: string };
@@ -70,7 +70,7 @@ export default function RevenueChart({ months }: { months: MonthPoint[] }) {
             <Area
               type="monotone"
               dataKey="revenue_cents"
-              stroke="#05B386"
+              stroke="var(--chart-line)"
               strokeWidth={2.5}
               fill="url(#revGrad)"
               dot={(props) => {
@@ -83,13 +83,18 @@ export default function RevenueChart({ months }: { months: MonthPoint[] }) {
                     cx={cx}
                     cy={cy}
                     r={4.5}
-                    fill="#05B386"
-                    stroke="#fff"
+                    fill="var(--chart-line)"
+                    stroke="var(--panel)"
                     strokeWidth={2}
                   />
                 );
               }}
-              activeDot={{ r: 5, fill: '#05B386', stroke: '#fff', strokeWidth: 2 }}
+              activeDot={{
+                r: 5,
+                fill: 'var(--chart-line)',
+                stroke: 'var(--panel)',
+                strokeWidth: 2,
+              }}
             />
           </AreaChart>
         </ResponsiveContainer>

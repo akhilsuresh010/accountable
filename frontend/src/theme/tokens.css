@@ -9,9 +9,32 @@
   --sea-mist: #cdd8db;
   --page: #f0f4f5;
   --panel: #ffffff;
+  --card: #ffffff;
+  --ink: #073b4c;
   --muted: rgba(7, 59, 76, 0.65);
   --faint: rgba(7, 59, 76, 0.08);
   --negotiation: #6a8993; /* Midnight at 60% over white */
+
+  /* Surface & control tokens (light-mode values match existing CSS) */
+  --input-bg: #f0f4f5;
+  --hover: #e3eaec;
+  --table-hover: #f6f9f9;
+  --btn-primary-hover: #05c493;
+  --danger-bg: #c42850;
+  --danger-hover: #a92043;
+  --danger-ink: #ffffff;
+  --overlay-bg: rgba(7, 59, 76, 0.35);
+  --skeleton-a: #e7eef0;
+  --skeleton-b: #f2f6f7;
+  --drop-bg: rgba(6, 214, 160, 0.1);
+  --drop-ring: rgba(6, 214, 160, 0.55);
+  --chk-ring: rgba(7, 59, 76, 0.3);
+  --chart-grid: rgba(7, 59, 76, 0.08);
+  --chart-cursor: rgba(7, 59, 76, 0.25);
+  --chart-hover: rgba(7, 59, 76, 0.04);
+  --chart-line: #05b386;
+  --toast-bg: var(--midnight);
+  --toast-ink: #ffffff;
 
   /* Darker versions for text on light backgrounds; each passes 4.5:1 on white */
   --sea-green-text: #037a5b;
@@ -38,5 +61,54 @@
   --r-ctrl: 8px;
   --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.06);
   --shadow-lift: 0 2px 4px rgba(7, 59, 76, 0.08), 0 12px 28px rgba(7, 59, 76, 0.16);
+  --card-hover-shadow: 0 2px 6px rgba(7, 59, 76, 0.1), 0 6px 16px rgba(7, 59, 76, 0.08);
+  --fold-hover-shadow: 0 2px 6px rgba(7, 59, 76, 0.12);
   --focus: 0 0 0 2px var(--panel), 0 0 0 4px var(--cerulean);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #04232e;
+  --panel: #000000;
+  --card: #0a2e3a;
+  --ink: #cdd8db;
+  --muted: rgba(205, 216, 219, 0.72);
+  --faint: rgba(205, 216, 219, 0.12);
+  --negotiation: #8eaab3;
+
+  --input-bg: #0a2e3a;
+  --hover: #113d4d;
+  --table-hover: #0a2e3a;
+  --overlay-bg: rgba(0, 0, 0, 0.65);
+  --skeleton-a: #0a2e3a;
+  --skeleton-b: #123e4d;
+  --drop-bg: rgba(6, 214, 160, 0.14);
+  --drop-ring: rgba(6, 214, 160, 0.65);
+  --chk-ring: rgba(205, 216, 219, 0.38);
+  --chart-grid: rgba(205, 216, 219, 0.12);
+  --chart-cursor: rgba(205, 216, 219, 0.32);
+  --chart-hover: rgba(205, 216, 219, 0.08);
+  --chart-line: #06d6a0;
+  --toast-bg: #0c4456;
+  --toast-ink: #ffffff;
+
+  /* Lightened versions for text on dark backgrounds; each passes 4.5:1 on dark surfaces */
+  --sea-green-text: #2ee6b4;
+  --marigold-text: #ffd166;
+  --coral-text: #ff9e80;
+  --cerulean-text: #5bc4e8;
+  --raspberry-text: #ff8ea8;
+
+  /* Dark tints for badges */
+  --sea-green-tint: #0a362b;
+  --marigold-tint: #362808;
+  --coral-tint: #381c14;
+  --cerulean-tint: #0b2c38;
+  --raspberry-tint: #38121e;
+  --midnight-tint: #0e323f;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 0 0 1px rgba(205, 216, 219, 0.14), 0 12px 28px rgba(0, 0, 0, 0.7);
+  --card-hover-shadow: 0 0 0 1px rgba(205, 216, 219, 0.16), 0 6px 16px rgba(0, 0, 0, 0.5);
+  --fold-hover-shadow: 0 0 0 1px rgba(205, 216, 219, 0.16);
 }

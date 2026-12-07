@@ -20,21 +20,21 @@ export default function DealsWonChart({ months }: { months: MonthPoint[] }) {
       <div style={{ width: '100%', height: 210 }} role="img" aria-label="Deals won by month">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 4, left: -20, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'rgba(7, 59, 76, 0.65)', fontSize: 12, fontFamily: 'var(--font-sans)' }}
+              tick={{ fill: 'var(--muted)', fontSize: 12, fontFamily: 'var(--font-sans)' }}
             />
             <YAxis
               allowDecimals={false}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: 'rgba(7, 59, 76, 0.65)', fontSize: 12, fontFamily: 'var(--font-mono)' }}
+              tick={{ fill: 'var(--muted)', fontSize: 12, fontFamily: 'var(--font-mono)' }}
             />
             <Tooltip
-              cursor={{ fill: 'rgba(7, 59, 76, 0.04)' }}
+              cursor={{ fill: 'var(--chart-hover)' }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0]!.payload as MonthPoint & { fullLabel: string };
