@@ -146,11 +146,12 @@ Columns:
 | R-Q-4 | No errors in the browser console during normal use. |
 | R-Q-5 | Every screen shows a loading state while it waits for data, and a plain error message with a "Try again" button if the backend can't be reached (or a "Back to ..." link when a record returns 404/422). |
 | R-Q-6 | Before a release is called done, someone walks through every section and action in a real browser, checking each screen by eye with no console errors. |
+| R-Q-7 | Light mode is the default; a toggle on the top bar switches between light and dark mode on every page (including charts, dialogs and messages) and remembers the choice across reloads. |
 
 ### 1.11 Out of scope (current product)
 
 - Sign-in, user accounts or multiple users.
-- Dark mode or mobile/phone layouts.
+- Automatic dark mode following the device's system setting, or mobile/phone layouts.
 - AI features, or email, calendar or phone integrations.
 - Currencies other than US dollars.
 - Reports beyond the dashboard, tags or custom fields, customizable pipeline stages, or importing/exporting data.
@@ -301,16 +302,16 @@ Numbers in tables and figures use tabular figures so columns line up.
 | `--coral` | `#F78C6B` | Tertiary fills (Midnight text) |
 | `--cerulean` | `#118AB2` | Information, links on fills |
 | `--raspberry` | `#EF476F` | Alerts: late, overdue, destructive buttons, Lost |
-| `--midnight` | `#073B4C` | Text on light backgrounds |
-| `--sea-mist` | `#CDD8DB` | Text on dark backgrounds |
-| `--page` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Panels and cards |
-| `--muted` | Midnight at 65% | Secondary text, such as labels and hints |
+| `--midnight` | `#073B4C` | Ink on light backgrounds, Dashboard Hero left card |
+| `--sea-mist` | `#CDD8DB` | Ink on dark backgrounds |
+| `--page` | `#F0F4F5` (light) / `#04232E` (dark) | Page background |
+| `--panel` | `#FFFFFF` (light) / `#000000` (dark) | Panels and cards |
+| `--muted` | Midnight at 65% (light) / Sea Mist at 70% (dark) | Secondary text, such as labels and hints (meets 4.5:1 contrast) |
 
-Darker text-safe variants pass 4.5:1 contrast on white:
+Text-safe `-text` variants pass 4.5:1 contrast on `--panel` and `--page` in both modes (darkened on light backgrounds; lightened where needed on dark backgrounds):
 
-| Token | Value | Use |
-|-------|-------|-----|
+| Token | Light value | Use |
+|-------|-------------|-----|
 | `--sea-green-text` | `#037A5B` | Positive figures, "Customer", "Won" text |
 | `--marigold-text` | `#8A5A00` | "Lead" text, warnings |
 | `--coral-text` | `#B4492A` | Coral text |
@@ -318,7 +319,7 @@ Darker text-safe variants pass 4.5:1 contrast on white:
 | `--raspberry-text` | `#C42850` | "Late", "Overdue", error messages |
 | `--raspberry-on-dark` | `#FF8EA8` | Overdue figure on Midnight background |
 
-**Badges** use a light tint of the colour (15% over white) with the matching `-text` colour, so small text stays readable.
+**Badges** use a subtle tint of the colour (15% over white in light mode; dark-surface tint in dark mode) with the matching `-text` colour, so small text stays readable.
 
 **Stage colours:** New Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight at 60%, Won Sea Green, Lost Raspberry.
 
@@ -328,7 +329,7 @@ Darker text-safe variants pass 4.5:1 contrast on white:
 
 **Surfaces and shape**
 
-- Panels and cards are white on `#F0F4F5`, rounded (12 px radius for panels, 10 px for cards, 8 px for inputs and buttons), with no outline and soft shadow (`--shadow`).
+- Panels and cards use `--panel` on `--page` (white on `#F0F4F5` in light mode; black `#000000` on `#04232E` in dark mode), rounded (12 px radius for panels, 10 px for cards, 8 px for inputs and buttons), with no outline and soft shadow (`--shadow`). Light mode keeps its exact appearance apart from the theme toggle; charts, dialogs and messages follow the active mode via tokens.
 - No border on a single edge of a panel and no single line across the top of the page. Table rows use spacing and hover tint rather than ruled lines.
 - Gradients only in chart area fills.
 - Spacing on a 4 px grid; panel padding 24 px; gap between panels 24 px.
@@ -345,12 +346,13 @@ Darker text-safe variants pass 4.5:1 contrast on white:
 
 ### 3.3 App shell
 
-- Sticky white top bar, 64 px high, soft shadow and no outline: Accountable wordmark (Sea Green circle with Midnight dot) on the left, followed by text tabs: Dashboard, Pipeline, Deals, Contacts, Organizations. Current tab has Midnight semibold text and a 3 px rounded Sea Green underline bar.
+- Sticky `--panel` top bar, 64 px high, soft shadow and no outline: Accountable wordmark (Sea Green circle with Midnight dot) on the left, followed by text tabs: Dashboard, Pipeline, Deals, Contacts, Organizations. Current tab has primary ink (`--midnight` in light mode, `--sea-mist` in dark mode) semibold text and a 3 px rounded Sea Green underline bar.
+- On the far right of the top bar is an icon button toggle (Moon icon in light mode, Sun icon in dark mode, with an accessible label) that switches between light and dark mode across every page and remembers the choice.
 - Content centred at max width 1376 px with 32 px side padding. No global search box or user avatar in the top bar.
 
 ### 3.4 Dashboard
 
-1. **Hero panel** (Midnight left 400 px + white right):
+1. **Hero panel** (Midnight left 400 px + `--panel` right; in dark mode, the left card stays Midnight and the right card uses the dark `--panel` surface):
    - Left: today's date in Sea Mist, dynamic Instrument Serif summary sentence with italic Sea Green emphasis (e.g. `"Two deals won today. *Three follow-ups* need you."` or `"Nothing due today."`), and 2 × 2 headline figures (Open pipeline, Expected revenue, Won this month, Overdue follow-ups in `--raspberry-on-dark` when > 0).
    - Right: "Revenue won" 12-month total and Recharts area chart with fade fill, hover crosshair tooltip, and keyboard-focusable month triggers.
 2. **Three panels in a row**:
@@ -399,4 +401,4 @@ Darker text-safe variants pass 4.5:1 contrast on white:
 |-------|------|----------|
 | Backend unit and API | `uv run pytest` + `pytest-cov` (temporary DB, fixed `ACCOUNTABLE_TODAY`, ≥80% coverage) | Validation, probabilities, close dates, stage changes, delete rules & cascades, card positions & renumbering, timelines, dashboard math, seed coverage, 500-row performance, DB isolation (98 tests) |
 | Frontend unit | `vitest run --coverage` (`Testing Library`, `@vitest/coverage-v8`, ≥80% coverage) | Formatting, badges, query loading/404/error states, data table search/sort/actions, delete confirmation wording, forms validation, contact filter, timeline, pipeline totals & rollback, dashboard charts/panels/summary, API client/hooks, pages (103 tests) |
-| End to end | `playwright test` (installed Chrome, isolated ports 8100/5180 & temp DB) | First load, CRUD & persistence across refresh and fresh backend startup, linked record pages, activities & follow-ups, pipeline drag between/within columns, Won/Lost panels, move rollback, dashboard figures & chart tooltips, keyboard navigation & Escape, offline bundled fonts, error recovery (13 tests) |
+| End to end | `playwright test` (installed Chrome, isolated ports 8100/5180 & temp DB) | First load, CRUD & persistence across refresh and fresh backend startup, linked record pages, activities & follow-ups, pipeline drag between/within columns, Won/Lost panels, move rollback, dashboard figures & chart tooltips, keyboard navigation & Escape, offline bundled fonts, error recovery, dark mode toggle & persistence |
