@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: **read this first** — the authoritative specification of the whole product as it stands today.
+- `docs/spec.md`: **read this first** — short summary of the whole product and index to the area spec files in `docs/specs/`. Read `docs/spec.md` first, then only the area files in `docs/specs/` that the current change touches.
 - `docs/TECH_STACK.md`: the technology stack and test layers.
 - `docs/STATUS.md`: what's done so far and how to run the app.
 - `docs/Review.md`: review policy used before merging.
@@ -20,4 +20,4 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `npm run dev`: starts backend (`http://127.0.0.1:8000`) and frontend (`http://localhost:5173`).
 - `npm run seed`: resets the database to sample data.
 
-Keep `docs/spec.md` (including token values and test counts) in sync with any implementation changes, and update `docs/STATUS.md` when you finish a piece of work.
+Keep `docs/spec.md` and the area files in `docs/specs/` that a change affects (including token values and test counts) up to date in the same change, and update `docs/STATUS.md` when you finish a piece of work.

@@ -8,8 +8,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what `docs/spec.md` and the current change's `plan.md` say, with nothing missing and nothing extra.
-- **Flag undocumented code:** flag any code or behavior that `docs/spec.md` does not describe.
+- **Matches spec and plan.md:** the change does what `docs/spec.md`, the affected area files in `docs/specs/`, and the current change's `plan.md` say, with nothing missing and nothing extra.
+- **Flag undocumented code:** flag any code or behavior that `docs/spec.md` and the area files in `docs/specs/` do not describe.
 
 ## Important
 
