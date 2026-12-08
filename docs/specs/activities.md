@@ -20,7 +20,7 @@
 
 | ID | Requirement |
 |----|-------------|
-| R-REC-4 | A timeline lists entries newest first. A contact's timeline holds the activities logged on the contact, plus the activities and stage changes of the deals where they are the main contact, each labelled with the deal's name. A deal's timeline holds its activities and stage changes. |
+| R-REC-4 | A timeline lists entries newest first, showing who added each entry. A contact's timeline holds the activities logged on the contact, plus the activities and stage changes of the deals where they are the main contact, each labelled with the deal's name. A deal's timeline holds its activities and stage changes. |
 | R-REC-5 | From a contact or deal page you can log an activity, and edit or delete any activity in its timeline. Editing an activity keeps its original time of day when the date is unchanged (and preserves its time of day if moved to another date). |
 
 ### Activities and follow-ups
@@ -34,13 +34,13 @@
 
 ## Design
 
-- Timeline groups entries by day newest first, shows activity edit/delete dropdown menus, quiet stage-change rows with badges, and follow-up chips with "Mark done" / "Reopen".
+- Timeline groups entries by day newest first, shows activity edit/delete dropdown menus, author attribution (`created_by_name` / `changed_by_name`) in `--muted` metadata, quiet stage-change rows with badges, and follow-up chips with "Mark done" / "Reopen".
 
 ## Database
 
 | Table | Columns |
 |-------|---------|
-| `activities` | `id`, `type`, `description`, `occurred_at`, `contact_id` → contacts (CASCADE), `deal_id` → deals (CASCADE), `follow_up_date`, `done`, `created_at`, `updated_at`; a check that exactly one of `contact_id` and `deal_id` is set |
+| `activities` | `id`, `type`, `description`, `occurred_at`, `contact_id` → contacts (CASCADE), `deal_id` → deals (CASCADE), `follow_up_date`, `done`, `created_by_id`, `created_by_name`, `updated_by_id`, `updated_by_name`, `created_at`, `updated_at`; a check that exactly one of `contact_id` and `deal_id` is set |
 
 - Indexes on every foreign key and `activities.follow_up_date`.
 
@@ -48,5 +48,5 @@
 
 | Method and path | What it does |
 |-----------------|--------------|
-| `POST /activities`, `GET/PUT/DELETE /activities/{id}` | Create, read, update, delete |
-| `POST /activities/{id}/done` | Marks a task done (body `{done: true/false}`) |
+| `POST /activities`, `GET/PUT/DELETE /activities/{id}` | Create, read, update, delete (stamps attribution from verified token) |
+| `POST /activities/{id}/done` | Marks a task done (body `{done: true/false}`) (stamps `updated_by_*` from verified token) |

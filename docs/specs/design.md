@@ -28,6 +28,14 @@ Visual design follows the brand guidelines (`.agents/skills/brand/SKILL.md` / `.
 | R-TBL-5 | Searching, sorting and filtering happen in the browser on the full list, with no paging, and stay fast with up to 500 rows. |
 | R-TBL-6 | When the table is empty, or the search finds nothing, it says so and offers the Add button. |
 
+### Global search
+
+| ID | Requirement |
+|----|-------------|
+| R-SEARCH-1 | A search box in the top bar searches organizations, contacts, and deals by name, ignoring case, and returns identical results on SQLite and Postgres. |
+| R-SEARCH-2 | Typing in the search box opens a live dropdown grouped under Organizations, Contacts, and Deals (or a plain `"No matches"` message when nothing matches). |
+| R-SEARCH-3 | Clicking a search result (or choosing one with keyboard arrow keys and `Enter`) opens that record's page and closes the dropdown. Pressing `Escape` closes the dropdown. |
+
 ### Shared record page actions
 
 | ID | Requirement |
@@ -42,9 +50,9 @@ Visual design follows the brand guidelines (`.agents/skills/brand/SKILL.md` / `.
 | R-Q-2 | Forms, tables, dialogs and menus work from the keyboard, with a visible focus ring. Dialogs trap focus and close with Escape. |
 | R-Q-3 | Text meets WCAG AA contrast (4.5:1 for body text, 3:1 for large text and UI parts). |
 | R-Q-4 | No errors in the browser console during normal use. |
-| R-Q-5 | Every screen shows a loading state while it waits for data, and a plain error message with a "Try again" button if the backend can't be reached (or a "Back to ..." link when a record returns 404/422). |
+| R-Q-5 | Every screen shows a loading state while it waits for data, a plain error message with a "Try again" button if the backend can't be reached (or a "Back to ..." link when a record returns 404/422), and returns to the sign-in screen on 401. |
 | R-Q-6 | Before a release is called done, someone walks through every section and action in a real browser, checking each screen by eye with no console errors. |
-| R-Q-7 | Light mode is the default; a toggle on the top bar switches between light and dark mode on every page (including charts, dialogs and messages) and remembers the choice across reloads. |
+| R-Q-7 | The user menu in the top bar lets you switch theme between `Light`, `Dark`, and `System` across every page (including sign-in, charts, dialogs, and messages) and remembers the choice across reloads. `Light` is the default when no choice is saved; `System` follows the device's `prefers-color-scheme` setting and updates when it changes. |
 
 ## Brand tokens
 
@@ -113,20 +121,22 @@ Text-safe `-text` variants pass 4.5:1 contrast on `--panel` and `--page` in both
 
 ## App shell
 
-- Sticky `--panel` top bar, 64 px high, soft shadow and no outline: Accountable wordmark (Sea Green circle with Midnight dot) on the left, followed by text tabs: Dashboard, Pipeline, Deals, Contacts, Organizations. Current tab has primary ink (`--midnight` in light mode, `--sea-mist` in dark mode) semibold text and a 3 px rounded Sea Green underline bar.
-- On the far right of the top bar is an icon button toggle (Moon icon in light mode, Sun icon in dark mode, with an accessible label) that switches between light and dark mode across every page and remembers the choice.
-- Content centred at max width 1376 px with 32 px side padding. No global search box or user avatar in the top bar.
+- When signed out, routes render the Sign-in screen without the top bar (see [auth.md](auth.md)).
+- When signed in, a sticky `--panel` top bar, 64 px high, soft shadow and no outline: Accountable wordmark (Sea Green circle with Midnight dot) on the left, followed by text tabs: Dashboard, Pipeline, Deals, Contacts, Organizations. Current tab has primary ink (`--midnight` in light mode, `--sea-mist` in dark mode) semibold text and a 3 px rounded Sea Green underline bar.
+- To the right of the tabs sits the global search box (`Search...`, `--input-bg`, `--r-ctrl` 8 px radius) with a live `--panel` dropdown grouped into Organizations, Contacts, and Deals.
+- On the far right of the top bar is the user initials button (`36 px` circular button with keyboard focus ring) that opens a Radix dropdown menu containing the user's display name and email, the three-way theme selector (`Light`, `Dark`, `System`), and `Sign out`.
+- Content centred at max width 1376 px with 32 px side padding.
 
 ## List pages (Organizations, Contacts, Deals)
 
 - Page header with title, record count, and primary "Add ..." button.
 - Toolbar with search box (matching visible text, formatted money, dates, and "Late") and, on Contacts, the status segmented filter.
-- 48 px rows, sticky sortable headings, right-aligned monospace numbers/dates, status/stage badges, row Edit/Delete icon buttons, keyboard row activation (`Enter`).
+- 48 px rows, sticky sortable headings, right-aligned monospace numbers/dates, status/stage badges, row Edit/Delete icon buttons, keyboard row activation (`Enter`). Tables remain compact without author columns.
 - Add/Edit forms in a 560 px Radix dialog with searchable `Combobox` selects for organization and main contact.
 
 ## Record pages
 
-- Header panel with name, label–value key facts, Edit and Delete buttons.
+- Header panel with name, label–value key facts (including `"Added by"` and `"Last changed by"`), Edit and Delete buttons.
 - Two-column layout below (see [organizations.md](organizations.md), [contacts.md](contacts.md), [deals.md](deals.md), and [activities.md](activities.md) for each record type's sections and timelines).
 
 ## Dialogs, messages and states

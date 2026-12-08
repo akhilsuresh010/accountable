@@ -26,22 +26,22 @@ Columns:
 
 | ID | Requirement |
 |----|-------------|
-| R-REC-1 | **Organization page**: its details, its contacts and its deals, each linked to its own page, plus buttons to add linked contacts or deals. |
+| R-REC-1 | **Organization page**: its details (including who added and last changed it), its contacts and its deals, each linked to its own page, plus buttons to add linked contacts or deals. |
 
 Layout:
 
-- Organization shows Contacts and Deals tables (with "Add contact" / "Add deal"). (Shared record page layout is in [design.md](design.md).)
+- Organization shows Contacts and Deals tables (with "Add contact" / "Add deal") and attribution in the header facts (see [auth.md](auth.md) and [design.md](design.md)).
 
 ## Database
 
 | Table | Columns |
 |-------|---------|
-| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `created_at`, `updated_at` |
+| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `created_by_id`, `created_by_name`, `updated_by_id`, `updated_by_name`, `created_at`, `updated_at` |
 
 ## API
 
 | Method and path | What it does |
 |-----------------|--------------|
 | `GET /organizations` | All organizations, with contact count, open deal count and open value |
-| `POST /organizations`, `GET/PUT/DELETE /organizations/{id}` | Create, read, update, delete |
+| `POST /organizations`, `GET/PUT/DELETE /organizations/{id}` | Create, read, update, delete (stamps attribution from verified token) |
 | `GET /organizations/{id}/related` | Its contacts and deals |

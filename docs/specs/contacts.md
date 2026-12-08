@@ -30,17 +30,17 @@ Columns:
 
 | ID | Requirement |
 |----|-------------|
-| R-REC-2 | **Contact page**: their details, a link to their organization, the deals where they are the main contact (with "Add deal"), and their timeline. |
+| R-REC-2 | **Contact page**: their details (including who added and last changed it), a link to their organization, the deals where they are the main contact (with "Add deal"), and their timeline. |
 
 Layout:
 
-- Contact shows Timeline (with deal links) and Organization + Deals sidebar. (Shared record page layout and timeline behavior are in [design.md](design.md) and [activities.md](activities.md).)
+- Contact shows Timeline (with deal links and entry authors) and Organization + Deals sidebar, with attribution in the header facts. (Shared record page layout and timeline behavior are in [auth.md](auth.md), [design.md](design.md), and [activities.md](activities.md).)
 
 ## Database
 
 | Table | Columns |
 |-------|---------|
-| `contacts` | `id`, `name`, `email`, `phone`, `job_title`, `organization_id` → organizations (ON DELETE SET NULL), `status`, `created_at`, `updated_at` |
+| `contacts` | `id`, `name`, `email`, `phone`, `job_title`, `organization_id` → organizations (ON DELETE SET NULL), `status`, `created_by_id`, `created_by_name`, `updated_by_id`, `updated_by_name`, `created_at`, `updated_at` |
 
 - Statuses are stored as lowercase text with a check constraint.
 - Index on the `organization_id` foreign key.
@@ -50,5 +50,5 @@ Layout:
 | Method and path | What it does |
 |-----------------|--------------|
 | `GET /contacts` | All contacts, with organization name |
-| `POST /contacts`, `GET/PUT/DELETE /contacts/{id}` | Create, read, update, delete |
+| `POST /contacts`, `GET/PUT/DELETE /contacts/{id}` | Create, read, update, delete (stamps attribution from verified token) |
 | `GET /contacts/{id}/timeline` | Timeline entries as in R-REC-4 |

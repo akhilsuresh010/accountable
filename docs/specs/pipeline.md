@@ -23,12 +23,12 @@
 
 | Method and path | What it does |
 |-----------------|--------------|
-| `POST /deals/{id}/move` | Body `{stage, before_id, after_id}`: changes stage if different and sets the position between the two neighbours. Returns the updated deal. |
+| `POST /deals/{id}/move` | Body `{stage, before_id, after_id}`: changes stage if different (recording a stage change and updating `updated_by_*` from the verified token) and sets the position between the two neighbours. Returns the updated deal. |
 
 ## Design
 
 - Page header with card filter box (`Filter cards`) and `Add deal` button.
 - Full-width summary panel with Open value, Expected revenue, and stacked stage bar with percentage labels.
 - Four equal-width open columns + two 76 px folded columns (`Won`, `Lost`) with vertical labels and drop hints.
-- Cards show name, Late badge when late, value, contact initials + contact/organization text, probability bar, and close date.
+- Cards stay compact without record author columns; they show name, Late badge when late, value, main contact initials + contact/organization text, probability bar, and close date.
 - Clicking a folded column opens a non-modal `ClosedDealsPanel` inside `DndContext` so closed deals can be opened or dragged back onto an open column.

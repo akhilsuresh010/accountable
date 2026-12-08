@@ -8,7 +8,7 @@
 | R-DASH-2 | A line chart of revenue won per month, and a bar chart of deals won per month, over the last 12 calendar months including this one. A deal counts in the month of its close date. |
 | R-DASH-3 | A pipeline visual: value and count of open deals in each open stage. |
 | R-DASH-4 | A sales funnel: for each stage from New to Won, the total value of deals that reached that stage or a later one. A deal's furthest stage is the latest stage it has been in, taken from its current stage and its stage changes. Lost deals count up to the furthest open stage they reached. |
-| R-DASH-5 | Recent activity: the 10 latest activities and stage changes across all records, each linked to its record. |
+| R-DASH-5 | Recent activity: the 10 latest activities and stage changes across all records, each showing who added/moved it and linked to its record. |
 | R-DASH-6 | Follow-ups, in two views: "Due now" (overdue tasks, oldest first, then those due today) and "Coming up" (the next 14 days), each with a count. Each task can be marked done and links to its record. |
 | R-DASH-7 | Every figure is worked out from the current data each time the dashboard loads. |
 
@@ -29,4 +29,4 @@
    - *Sales funnel*: New to Won vertical bars in stage colours with short-form value and stage-to-stage conversion percentages.
 3. **Two panels in a row (3:2)**:
    - *Follow-ups*: segmented switch ("Due now · N", "Coming up · N"), checkbox button to mark done, description, type icon + record link, and due pill.
-   - *Recent activity*: vertical feed of the 10 latest activities and stage changes with type icons, stage badges, record link, and timestamp.
+   - *Recent activity*: vertical feed of the 10 latest activities and stage changes with type icons, stage badges, record link, author name, and timestamp.

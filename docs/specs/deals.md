@@ -34,18 +34,18 @@ Columns:
 
 | ID | Requirement |
 |----|-------------|
-| R-REC-3 | **Deal page**: its details, links to its organization and main contact, and its timeline. |
+| R-REC-3 | **Deal page**: its details (including who added and last changed it), links to its organization and main contact, and its timeline. |
 
 Layout:
 
-- Deal shows Timeline and Organization + Main contact sidebar. (Shared record page layout and timeline behavior are in [design.md](design.md) and [activities.md](activities.md).)
+- Deal shows Timeline (with entry authors) and Organization + Main contact sidebar, with attribution in the header facts. (Shared record page layout and timeline behavior are in [auth.md](auth.md), [design.md](design.md), and [activities.md](activities.md).)
 
 ## Database
 
 | Table | Columns |
 |-------|---------|
-| `deals` | `id`, `name`, `organization_id` → organizations (SET NULL), `main_contact_id` → contacts (SET NULL), `stage`, `value_cents` (integer), `probability` (integer 0–100), `close_date`, `position` (real), `created_at`, `updated_at` |
-| `stage_changes` | `id`, `deal_id` → deals (CASCADE), `from_stage`, `to_stage`, `changed_at` |
+| `deals` | `id`, `name`, `organization_id` → organizations (SET NULL), `main_contact_id` → contacts (SET NULL), `stage`, `value_cents` (integer), `probability` (integer 0–100), `close_date`, `position` (real), `created_by_id`, `created_by_name`, `updated_by_id`, `updated_by_name`, `created_at`, `updated_at` |
+| `stage_changes` | `id`, `deal_id` → deals (CASCADE), `from_stage`, `to_stage`, `changed_by_id`, `changed_by_name`, `changed_at` |
 
 - Money is stored as whole cents to avoid rounding errors.
 - Stages are stored as lowercase text with a check constraint.
@@ -56,7 +56,7 @@ Layout:
 | Method and path | What it does |
 |-----------------|--------------|
 | `GET /deals` | All deals, with organization and contact names, expected value and `is_late` |
-| `POST /deals`, `GET/PUT/DELETE /deals/{id}` | Create, read, update, delete; a stage change through PUT follows R-DATA-7, R-DATA-8 and writes a stage change |
-| `GET /deals/{id}/timeline` | Its activities and stage changes |
+| `POST /deals`, `GET/PUT/DELETE /deals/{id}` | Create, read, update, delete (stamps attribution from verified token); a stage change through PUT follows R-DATA-7, R-DATA-8 and writes a stage change |
+| `GET /deals/{id}/timeline` | Its activities and stage changes, including who added each entry |
 
 (For `POST /deals/{id}/move`, see [pipeline.md](pipeline.md).)
