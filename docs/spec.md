@@ -178,7 +178,8 @@ playwright.config.ts    Playwright Test config (ports 8100/5180, temp DB)
 pyproject.toml, uv.lock Python project, ruff/ty settings, and locked dependencies
 .gitleaks.toml          secret-scanning rules allowing git-ignored .env files
 scripts/gitleaks.mjs    cross-platform runner for gitleaks detect and dir scans
-.agents/                Antigravity/Gemini brand skill and MCP config
+.agents/                Antigravity/Gemini hooks, brand skill and MCP config
+.claude/                Claude Code settings, hooks, subagents and brand skill
 backend/
   app/
     main.py             FastAPI app, /api routers, lifespan DB init, test reset
@@ -400,5 +401,5 @@ Text-safe `-text` variants pass 4.5:1 contrast on `--panel` and `--page` in both
 | Layer | Tool | Coverage |
 |-------|------|----------|
 | Backend unit and API | `uv run pytest` + `pytest-cov` (temporary DB, fixed `ACCOUNTABLE_TODAY`, ≥80% coverage) | Validation, probabilities, close dates, stage changes, delete rules & cascades, card positions & renumbering, timelines, dashboard math, seed coverage, 500-row performance, DB isolation (98 tests) |
-| Frontend unit | `vitest run --coverage` (`Testing Library`, `@vitest/coverage-v8`, ≥80% coverage) | Formatting, badges, query loading/404/error states, data table search/sort/actions, delete confirmation wording, forms validation, contact filter, timeline, pipeline totals & rollback, dashboard charts/panels/summary, API client/hooks, pages (103 tests) |
+| Frontend unit | `vitest run --coverage` (`Testing Library`, `@vitest/coverage-v8`, ≥80% coverage) | Formatting, badges, query loading/404/error states, data table search/sort/actions, delete confirmation wording, forms validation, contact filter, timeline, pipeline totals & rollback, dashboard charts/panels/summary, API client/hooks, pages (107 tests) |
 | End to end | `playwright test` (installed Chrome, isolated ports 8100/5180 & temp DB) | First load, CRUD & persistence across refresh and fresh backend startup, linked record pages, activities & follow-ups, pipeline drag between/within columns, Won/Lost panels, move rollback, dashboard figures & chart tooltips, keyboard navigation & Escape, offline bundled fonts, error recovery, dark mode toggle & persistence |

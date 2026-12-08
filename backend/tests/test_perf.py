@@ -2,6 +2,7 @@
 
 import time
 
+import pytest
 from sqlalchemy import insert
 
 from app import db
@@ -9,6 +10,7 @@ from app import db
 from .factory import T
 
 
+@pytest.mark.no_cover  # coverage tracing slows requests enough to break the time limits
 def test_lists_with_500_records(client, engine):
     with engine.begin() as conn:
         conn.execute(insert(db.organizations), [dict(name=f"Org {i}", created_at=T, updated_at=T) for i in range(500)])
