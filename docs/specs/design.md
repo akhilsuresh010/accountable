@@ -33,7 +33,7 @@ Visual design follows the brand guidelines (`.agents/skills/brand/SKILL.md` / `.
 | ID | Requirement |
 |----|-------------|
 | R-SEARCH-1 | A search box in the top bar searches organizations, contacts, and deals by name, ignoring case, and returns identical results on SQLite and Postgres. |
-| R-SEARCH-2 | Typing in the search box opens a live dropdown grouped under Organizations, Contacts, and Deals (or a plain `"No matches"` message when nothing matches). |
+| R-SEARCH-2 | Typing in the search box opens a live dropdown grouped under Organizations, Contacts, and Deals (up to 8 matches per group, or a plain `"No matches"` message when nothing matches). |
 | R-SEARCH-3 | Clicking a search result (or choosing one with keyboard arrow keys and `Enter`) opens that record's page and closes the dropdown. Pressing `Escape` closes the dropdown. |
 
 ### Shared record page actions

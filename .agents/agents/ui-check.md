@@ -10,9 +10,9 @@ You check the running app in the browser and report what is off-brand or broken.
 
 ## Before you start
 
-Read `docs/spec.md`, mainly section 1 (requirements) and section 3 (design). The brand skill is already loaded.
+Read `docs/spec.md`, `docs/specs/design.md`, and `docs/specs/auth.md` (plus any area spec in `docs/specs/` for pages you check). The brand skill is already loaded.
 
-Open `http://localhost:5173`. If it does not load, report that the app is not running (`npm run dev` starts it) and stop.
+Open `http://localhost:5173`. If it does not load, report that the app is not running (`npm run dev` starts it) and stop. If the app shows the Sign-in screen, check it first and sign in (using test credentials when running with `ACCOUNTABLE_TEST_MODE=1`) before checking the authenticated pages.
 
 ## Pages
 
@@ -28,11 +28,11 @@ Open `http://localhost:5173`. If it does not load, report that the app is not ru
 1. Take a full-page screenshot with `filename` set to `.playwright-mcp/ui-check/<page>-light.png`, for example `.playwright-mcp/ui-check/pipeline-light.png`. Never save anywhere else.
 2. Look at the screenshot, and use `browser_snapshot` to read the text.
 3. Check `browser_console_messages` and `browser_network_requests` for errors and failed requests.
-4. Switch to dark mode with the toggle on the right of the top bar, take `<page>-dark.png`, check it too, then switch back to light.
+4. Open the user menu (initials button on the far right of the top bar) and switch theme to `Dark`, take `<page>-dark.png`, check it too, then switch back to `Light`.
 
 ## What to check
 
-- Fonts, colours and surfaces match the brand skill and spec section 3. Use `browser_evaluate` to read computed styles when a screenshot is not enough; only read, never change the page.
+- Fonts, colours and surfaces match the brand skill, `docs/specs/design.md`, and `docs/specs/auth.md`. Use `browser_evaluate` to read computed styles when a screenshot is not enough; only read, never change the page.
 - Panels are rounded with no outline. No border on one edge of a panel, no single line at the top of the page, no heavy gradients.
 - Layout and content match what the spec says is on that page.
 - Text is readable in both modes, and nothing overlaps, is cut off or overflows.

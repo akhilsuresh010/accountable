@@ -69,7 +69,8 @@ scripts/gitleaks.mjs    cross-platform runner for gitleaks detect and dir scans
 backend/
   app/
     main.py             FastAPI app, /api routers, static SPA serving, startup migrations
-    db.py               engine (Postgres / SQLite), metadata, tables, migrations
+    db.py               engine (Postgres / SQLite), metadata, and tables
+    migrations.py       idempotent startup migrations (`schema_migrations` tracking)
     auth.py             bearer JWT verification, user identity extraction, test auth support
     errors.py           401, 404 and 422 {field, message} error handlers
     schemas.py          Pydantic models for requests and validation
@@ -86,9 +87,9 @@ frontend/
     api/                typed fetch client (bearer auth + 401 handling), types, and TanStack Query hooks
     auth/               Supabase Auth / test-mode session provider and helpers
     components/         DataTable, ConfirmDelete, QueryState, Badge, Timeline, Toast, TopBar, GlobalSearch, UserMenu, charts/, forms/
-    lib/                format, pipeline, theme (light/dark/system), and dashboard helpers
+    lib/                format, pipeline, and dashboard helpers
     pages/              SignIn, Dashboard, Pipeline (and pipeline/), Deals, Contacts, Organizations, record pages
-    theme/              brand tokens and global styles
+    theme/              brand tokens, light/dark/system ThemeProvider, and global styles
 e2e/                    Playwright fixtures and end-to-end specs (offline test auth)
 docs/
   spec.md               product summary and index to area specs
@@ -141,7 +142,7 @@ All under `/api`, JSON in and out. Money in the API is in cents (`value_cents`);
 |-----------------|--------------|
 | `GET /health` | Public health check (`{"status": "ok"}`) for Render and local readiness checks |
 | `GET /auth/config` | Public runtime auth configuration (`supabase_url`, `supabase_publishable_key`, `test_mode`) |
-| `GET /search?q=...` | Case-insensitive substring search on record names, returning matches grouped into `organizations`, `contacts`, and `deals` |
+| `GET /search?q=...` | Case-insensitive substring search on record names, returning up to 8 matches per group (`organizations`, `contacts`, `deals`) |
 | `GET /{kind}/{id}/delete-impact` | Counts for the delete dialog (R-DEL-2), for organizations, contacts and deals |
 | `GET /meta` | Stages with their usual probabilities, statuses, activity types, and server `today` |
 | `POST /test/login` | Available only when `ACCOUNTABLE_TEST_MODE=1`; signs in a test user without Supabase |

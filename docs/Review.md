@@ -6,10 +6,10 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Bugs:** the code does what it's meant to, including when something goes wrong. Check loading, error, and empty states on async queries so errors do not fall through to empty/"No matches" states or misleading retry prompts.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec and plan.md:** the change does what `docs/spec.md`, the affected area files in `docs/specs/`, and the current change's `plan.md` say, with nothing missing and nothing extra.
-- **Flag undocumented code:** flag any code or behavior that `docs/spec.md` and the area files in `docs/specs/` do not describe.
+- **Flag undocumented code:** flag any code, behavior, limits, new modules, or environment variables that `docs/spec.md`, the area files in `docs/specs/`, or `.env.example` do not describe, and flag stale `docs/TECH_STACK.md` or subagent instructions (`.agents/agents/`, `.claude/agents/`).
 
 ## Important
 

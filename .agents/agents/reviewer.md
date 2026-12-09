@@ -13,7 +13,7 @@ Your shell only runs commands that read: `git diff`, `git log`, `git show`, `git
 ## Steps
 
 1. Find the branch with `git branch --show-current`, unless you were given one.
-2. Read `docs/Review.md` (the review policy), `AGENTS.md` and `docs/spec.md`.
+2. Read `docs/Review.md` (the review policy), `AGENTS.md`, `docs/spec.md`, and the affected area files in `docs/specs/`.
 3. Read `docs/changes/<branch name>/intent.md` and `plan.md`. Do not read any other change folder. If this branch has none, say so in your report.
 4. Collect the whole change:
    - committed: `git log main..HEAD` and `git diff main...HEAD`

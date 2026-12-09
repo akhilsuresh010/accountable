@@ -18,6 +18,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `npm run format`: auto-formats frontend (`prettier --write`) and backend (`ruff format`).
 - `npm test`: runs all backend unit/API tests (`uv run pytest`), frontend unit tests (`vitest run`), and Playwright end-to-end tests (`playwright test`), failing if any fail. On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd test`.
 - `npm run dev`: starts backend (`http://127.0.0.1:8000`) and frontend (`http://localhost:5173`).
+- `npm start`: builds the frontend and starts FastAPI serving `frontend/dist` and `/api` together locally (matching Render).
 - `npm run seed`: resets the database to sample data.
 
-Keep `docs/spec.md` and the area files in `docs/specs/` that a change affects (including token values and test counts) up to date in the same change, and update `docs/STATUS.md` when you finish a piece of work.
+Keep `docs/spec.md`, the affected area files in `docs/specs/` (including repo layout, limits/caps, env vars, token values, and test counts), `docs/TECH_STACK.md`, `.env.example`, and subagent instructions (`.agents/agents/`, `.claude/agents/`) up to date in the same change whenever you add modules, env vars, or change UI shell/auth/spec structure, and update `docs/STATUS.md` when you finish a piece of work.

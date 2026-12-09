@@ -8,7 +8,7 @@
 |----|-------------|
 | R-AUTH-1 | Every user signs in with an email and password via Supabase Auth. There is no self-service sign-up, password reset, magic link, or social sign-in; team members are added in the Supabase dashboard. |
 | R-AUTH-2 | When signed out, every route shows the sign-in screen and every API route refuses with `401`, except the public health check (`GET /health`), runtime auth config (`GET /auth/config`), and test reset/login endpoints when `ACCOUNTABLE_TEST_MODE=1`. |
-| R-AUTH-3 | The browser holds only the Supabase publishable key (`SUPABASE_PUBLISHABLE_KEY`). The backend verifies the bearer token on every protected request and takes the user identity exclusively from the verified token, never from the request body or query parameters. |
+| R-AUTH-3 | The browser holds only the Supabase publishable key (`SUPABASE_PUBLISHABLE_KEY`). The backend verifies the bearer token on every protected request (via Supabase JWKS, or `SUPABASE_JWT_SECRET` for `HS256` tokens) and takes the user identity exclusively from the verified token, never from the request body or query parameters. |
 | R-AUTH-4 | Every signed-in team member shares the same workspace data and can view, create, edit, move, and delete all organizations, contacts, deals, and activities (no roles or per-user data isolation). |
 
 ### User identity and menu
@@ -28,7 +28,7 @@
 
 | ID | Requirement |
 |----|-------------|
-| R-AUTH-8 | Automated tests (`npm run check`, `npm test`, E2E, and `ui-check`) run offline without touching Supabase or requiring real user credentials. When `ACCOUNTABLE_TEST_MODE=1`, a test-only sign-in path allows tests to start signed out, sign in with a test user, verify `401` enforcement when signed out, test attribution, and sign out. |
+| R-AUTH-8 | Automated tests (`npm run check`, `npm test`, E2E, and `ui-check`) run offline without touching Supabase or requiring real user credentials. When `ACCOUNTABLE_TEST_MODE=1` (with optional `ACCOUNTABLE_TEST_JWT_SECRET` and `ACCOUNTABLE_TEST_PASSWORD` overrides), a test-only sign-in path allows tests to start signed out, sign in with a test user, verify `401` enforcement when signed out, test attribution, and sign out. |
 
 ## Design
 
