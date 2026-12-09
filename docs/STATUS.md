@@ -33,6 +33,7 @@
 ## How to run
 
 - Start backend and frontend together: `npm run dev` (opens on `http://localhost:5173`, API on `http://127.0.0.1:8000`)
+- Build and run the production bundle (Render-style, serving `frontend/dist` + `/api`): `npm start` (opens on `http://127.0.0.1:8000`)
 - Run all checks (format, lint, complexity, types, secrets, tests + coverage): `npm run check` (`npm run check:quick` skips E2E; `npm run format` fixes formatting; on Windows PowerShell use `npm.cmd`)
 - Run all tests: `npm test` (`test:api` + `test:web` + `test:e2e`; on Windows PowerShell if script execution policy blocks `npm`, use `npm.cmd`)
 - Reset sample data: `npm run seed`

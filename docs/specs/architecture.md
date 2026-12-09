@@ -4,7 +4,7 @@
 
 | ID | Requirement |
 |----|-------------|
-| R-RUN-1 | `npm run dev` starts the backend and the frontend together on Mac, Linux and Windows, reading `.env` (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`), and prints the URL to open. |
+| R-RUN-1 | `npm run dev` starts the backend and the frontend together on Mac, Linux and Windows, reading `.env` (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`), and prints the URL to open. `npm start` builds the frontend and starts FastAPI serving `frontend/dist` and `/api` together locally (matching Render). |
 | R-RUN-2 | Opening that URL shows the sign-in screen when signed out, and lands on the Dashboard when signed in. |
 | R-RUN-3 | On startup, the backend runs database migrations against the configured database and seeds sample data when starting with an empty database (or on first local SQLite creation in tests). |
 | R-RUN-4 | `npm run seed` deletes all CRM data and loads the sample data again, attributed to `"Sample data"`. |

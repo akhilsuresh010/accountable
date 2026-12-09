@@ -6,6 +6,7 @@
   ],
   "scripts": {
     "dev": "concurrently --kill-others --names api,web --prefix-colors green,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "start": "npm run build --workspace frontend && uv run uvicorn app.main:app",
     "dev:api": "uv run uvicorn app.main:app --reload --reload-dir backend",
     "dev:web": "npm run dev --workspace frontend",
     "seed": "uv run python -m app.seed",
