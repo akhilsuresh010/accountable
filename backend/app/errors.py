@@ -1,4 +1,4 @@
-"""Error responses: 404 for a missing record, 422 with {field, message} for bad input."""
+"""Error responses: 401 for auth, 404 for a missing record, 422 with {field, message} for bad input."""
 
 from __future__ import annotations
 
@@ -13,6 +13,10 @@ class FieldError(Exception):
     def __init__(self, field: str, message: str):
         self.field = field
         self.message = message
+
+
+def unauthorized(message: str = "Sign in to continue") -> HTTPException:
+    return HTTPException(status_code=401, detail=message, headers={"WWW-Authenticate": "Bearer"})
 
 
 def not_found(kind: str) -> HTTPException:
@@ -42,3 +46,13 @@ def install(app: FastAPI) -> None:
     async def _field(_request: Request, exc: FieldError):
         error = {"field": exc.field, "message": exc.message}
         return JSONResponse(status_code=422, content={**error, "errors": [error]})
+
+    @app.exception_handler(HTTPException)
+    async def _http(_request: Request, exc: HTTPException):
+        if exc.status_code == 401:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": exc.detail, "message": exc.detail},
+                headers=exc.headers,
+            )
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)

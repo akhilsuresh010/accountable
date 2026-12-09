@@ -47,6 +47,12 @@ export default function RecentActivityPanel({ entries, today }: RecentActivityPa
                     <span className="mono">
                       {dayHeading(entry.at.slice(0, 10), today)} {timeOfDay(entry.at)}
                     </span>
+                    {entry.author_name ? (
+                      <>
+                        <span> · </span>
+                        <span>{entry.author_name}</span>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               </div>

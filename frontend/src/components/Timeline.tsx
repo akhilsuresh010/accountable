@@ -103,6 +103,12 @@ function TimelineEntryRow({
         </div>
         <div className="meta">
           <span className="mono">{timeOfDay(entry.at)}</span>
+          {entry.author_name ? (
+            <>
+              <span>·</span>
+              <span>{entry.author_name}</span>
+            </>
+          ) : null}
           {showDeal && entry.deal_id && entry.deal_name ? (
             <>
               <span>·</span>

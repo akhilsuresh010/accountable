@@ -21,6 +21,10 @@ const entries: TimelineEntry[] = [
     task_status: null,
     from_stage: 'proposal',
     to_stage: 'negotiation',
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Alex Rivera',
+    changed_by_name: 'Alex Rivera',
+    author_name: 'Alex Rivera',
   },
   {
     kind: 'activity',
@@ -38,6 +42,9 @@ const entries: TimelineEntry[] = [
     task_status: 'overdue',
     from_stage: null,
     to_stage: null,
+    created_by_name: 'Priya Patel',
+    updated_by_name: 'Priya Patel',
+    author_name: 'Priya Patel',
   },
 ];
 
@@ -64,5 +71,7 @@ describe('Timeline (R-REC-4, R-ACT-2, R-ACT-4)', () => {
     expect(screen.getByRole('link', { name: 'Fleet rollout' })).toHaveAttribute('href', '/deals/9');
     expect(screen.getByText('3 days overdue')).toHaveClass('pill', 'overdue');
     expect(screen.getByRole('button', { name: 'Mark done' })).toBeInTheDocument();
+    expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+    expect(screen.getByText('Priya Patel')).toBeInTheDocument();
   });
 });

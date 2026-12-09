@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { ToastProvider, useToast } from '../components/Toast';
-import { ApiError, api, get } from './client';
+import { ApiError, api, get, setAuthTokenProvider, setUnauthorizedHandler } from './client';
 import {
   fetchDeleteImpact,
   moveDeal,
@@ -19,6 +19,7 @@ import {
   useOrganizations,
   useSave,
   useSaveActivity,
+  useSearch,
   useTimeline,
 } from './hooks';
 
@@ -46,6 +47,8 @@ function jsonResponse(body: unknown, status = 200) {
 
 describe('api client', () => {
   afterEach(() => {
+    setAuthTokenProvider(() => null);
+    setUnauthorizedHandler(null);
     vi.restoreAllMocks();
   });
 
@@ -133,10 +136,36 @@ describe('api client', () => {
       new ApiError(0, "Couldn't reach the app. Check it's running, then try again."),
     );
   });
+
+  it('attaches bearer token when present and calls unauthorized handler on 401', async () => {
+    setAuthTokenProvider(() => 'tok-123');
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(jsonResponse({ status: 'ok' }))
+      .mockResolvedValueOnce(jsonResponse({ detail: 'Sign in to continue' }, 401));
+
+    await get('/meta');
+    expect(fetchSpy).toHaveBeenCalledWith('/api/meta', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer tok-123' },
+      body: undefined,
+    });
+
+    await expect(get('/organizations')).rejects.toMatchObject({
+      status: 401,
+      message: 'Sign in to continue',
+    });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('api hooks', () => {
   afterEach(() => {
+    setAuthTokenProvider(() => null);
+    setUnauthorizedHandler(null);
     vi.restoreAllMocks();
   });
 
@@ -190,6 +219,23 @@ describe('api hooks', () => {
     const impact = await fetchDeleteImpact('contacts', 2);
     expect(impact).toEqual({ name: 'Ada', activities: 1, deals: 0 });
     expect(fetchSpy).toHaveBeenCalledWith('/api/contacts/2/delete-impact', {
+      method: 'GET',
+      headers: undefined,
+      body: undefined,
+    });
+
+    fetchSpy.mockResolvedValueOnce(
+      jsonResponse({ organizations: [{ id: 1, name: 'Acme' }], contacts: [], deals: [] }),
+    );
+    const searchHook = renderHook(() => useSearch(' Acme '), { wrapper });
+    await waitFor(() =>
+      expect(searchHook.result.current.data).toEqual({
+        organizations: [{ id: 1, name: 'Acme' }],
+        contacts: [],
+        deals: [],
+      }),
+    );
+    expect(fetchSpy).toHaveBeenLastCalledWith('/api/search?q=Acme', {
       method: 'GET',
       headers: undefined,
       body: undefined,

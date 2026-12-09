@@ -17,6 +17,30 @@ export interface Meta {
   today: string;
 }
 
+export interface AuthConfig {
+  supabase_url: string;
+  supabase_publishable_key: string;
+  test_mode: boolean;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  initials: string;
+}
+
+export interface SearchHit {
+  id: number;
+  name: string;
+}
+
+export interface SearchResults {
+  organizations: SearchHit[];
+  contacts: SearchHit[];
+  deals: SearchHit[];
+}
+
 export interface Organization {
   id: number;
   name: string;
@@ -26,6 +50,8 @@ export interface Organization {
   contact_count: number;
   open_deal_count: number;
   open_value_cents: number;
+  created_by_name: string;
+  updated_by_name: string;
 }
 
 export interface Contact {
@@ -37,6 +63,8 @@ export interface Contact {
   organization_id: number | null;
   organization_name: string | null;
   status: StatusKey;
+  created_by_name: string;
+  updated_by_name: string;
 }
 
 export interface Deal {
@@ -53,6 +81,8 @@ export interface Deal {
   position: number;
   expected_value_cents: number;
   is_late: boolean;
+  created_by_name: string;
+  updated_by_name: string;
 }
 
 export interface TimelineEntry {
@@ -71,6 +101,10 @@ export interface TimelineEntry {
   task_status: TaskStatus;
   from_stage: StageKey | null;
   to_stage: StageKey | null;
+  created_by_name: string;
+  updated_by_name: string;
+  changed_by_name?: string | null;
+  author_name: string;
 }
 
 export type Activity = TimelineEntry & { kind: 'activity'; type: ActivityType };

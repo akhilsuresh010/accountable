@@ -35,9 +35,12 @@ test('organizations: add, search, sort, edit, delete with linked records (R-TBL-
       'run',
       'python',
       '-c',
-      "import json; from fastapi.testclient import TestClient; from app.main import app\nwith TestClient(app) as c:\n  orgs = c.get('/api/organizations').json()\n  print(json.dumps([o['industry'] for o in orgs if o['name'] == 'Aurora Freight']))",
+      "import json; from fastapi.testclient import TestClient; from app import auth; from app.main import app\ntoken = auth.issue_test_token('e2e-check', 'alex@example.com', 'Alex Rivera')\nwith TestClient(app, headers={'Authorization': f'Bearer {token}'}) as c:\n  orgs = c.get('/api/organizations').json()\n  print(json.dumps([o['industry'] for o in orgs if o['name'] == 'Aurora Freight']))",
     ],
-    { env: { ...process.env, ACCOUNTABLE_DB: E2E_DB }, encoding: 'utf8' },
+    {
+      env: { ...process.env, ACCOUNTABLE_DB: E2E_DB, ACCOUNTABLE_TEST_MODE: '1' },
+      encoding: 'utf8',
+    },
   );
   expect(JSON.parse(persisted)).toEqual(['Maritime']);
   await search.clear();

@@ -11,10 +11,21 @@ import random
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
 
-from sqlalchemy import insert
+from sqlalchemy import delete, insert
 from sqlalchemy.engine import Connection
 
-from . import db, rules
+from . import db, migrations, rules
+
+SAMPLE_AUTHOR = {
+    "created_by_id": None,
+    "created_by_name": "Sample data",
+    "updated_by_id": None,
+    "updated_by_name": "Sample data",
+}
+SAMPLE_STAGE_AUTHOR = {
+    "changed_by_id": None,
+    "changed_by_name": "Sample data",
+}
 
 # name, industry, slug
 ORGS = [
@@ -210,15 +221,20 @@ def _insert_id(conn: Connection, stmt) -> int:
     return int(pk[0])
 
 
+def _clear_tables(conn: Connection) -> None:
+    for table in (db.stage_changes, db.activities, db.deals, db.contacts, db.organizations):
+        conn.execute(delete(table))
+
+
 def seed() -> None:
     """Delete all data and load the sample data."""
     today = rules.today()
     rng = random.Random(2026)
     engine = db.get_engine()
-    db.drop_tables(engine)
-    db.create_tables(engine)
+    migrations.migrate(engine)
 
     with engine.begin() as conn:
+        _clear_tables(conn)
         org_ids: list[int] = []
         for i, (name, industry, slug) in enumerate(ORGS):
             t = _at(today - timedelta(days=400 - i * 7), 9)
@@ -232,6 +248,7 @@ def seed() -> None:
                         notes=ORG_NOTES.get(i),
                         created_at=t,
                         updated_at=t,
+                        **SAMPLE_AUTHOR,
                     ),
                 )
             )
@@ -251,6 +268,7 @@ def seed() -> None:
                     organization_id=org_ids[org] if org is not None else None,
                     created_at=t,
                     updated_at=t,
+                    **SAMPLE_AUTHOR,
                 ),
             )
 
@@ -274,6 +292,7 @@ def seed() -> None:
                     position=positions[stage],
                     created_at=t,
                     updated_at=t,
+                    **SAMPLE_AUTHOR,
                 ),
             )
             path = history + [stage]
@@ -284,6 +303,7 @@ def seed() -> None:
                         from_stage=src,
                         to_stage=dst,
                         changed_at=_at(changed[k], 8 + (k * 3) % 9, 10 + k * 7),
+                        **SAMPLE_STAGE_AUTHOR,
                     )
                 )
             deal_ids[name] = deal_id
@@ -319,6 +339,7 @@ def seed() -> None:
                     done=done,
                     created_at=occurred,
                     updated_at=occurred,
+                    **SAMPLE_AUTHOR,
                 )
             )
 

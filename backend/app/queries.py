@@ -105,6 +105,11 @@ def activity_entry(row) -> dict:
         "task_status": rules.task_status(m["follow_up_date"], m["done"], rules.today()),
         "from_stage": None,
         "to_stage": None,
+        "created_by_id": m["created_by_id"],
+        "created_by_name": m["created_by_name"],
+        "updated_by_id": m["updated_by_id"],
+        "updated_by_name": m["updated_by_name"],
+        "author_name": m["created_by_name"],
     }
 
 
@@ -126,6 +131,13 @@ def stage_entry(row) -> dict:
         "task_status": None,
         "from_stage": m["from_stage"],
         "to_stage": m["to_stage"],
+        "created_by_id": m["changed_by_id"],
+        "created_by_name": m["changed_by_name"],
+        "updated_by_id": m["changed_by_id"],
+        "updated_by_name": m["changed_by_name"],
+        "changed_by_id": m["changed_by_id"],
+        "changed_by_name": m["changed_by_name"],
+        "author_name": m["changed_by_name"],
     }
 
 

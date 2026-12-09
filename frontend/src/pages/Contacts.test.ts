@@ -11,6 +11,8 @@ const sample: Contact[] = [
     organization_id: null,
     organization_name: null,
     status: 'lead',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
   {
     id: 2,
@@ -21,6 +23,8 @@ const sample: Contact[] = [
     organization_id: null,
     organization_name: null,
     status: 'lead',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
   {
     id: 3,
@@ -31,6 +35,8 @@ const sample: Contact[] = [
     organization_id: null,
     organization_name: null,
     status: 'qualified',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
   {
     id: 4,
@@ -41,6 +47,8 @@ const sample: Contact[] = [
     organization_id: null,
     organization_name: null,
     status: 'customer',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
 ];
 

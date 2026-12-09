@@ -83,6 +83,9 @@ describe('forms (R-DATA-7, R-DATA-9, R-ACT-1)', () => {
           task_status: null,
           from_stage: null,
           to_stage: null,
+          created_by_name: 'Sample data',
+          updated_by_name: 'Sample data',
+          author_name: 'Sample data',
         }}
         onClose={vi.fn()}
       />,

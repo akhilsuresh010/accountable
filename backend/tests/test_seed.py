@@ -162,3 +162,18 @@ def test_existing_database_is_not_reseeded(engine):  # R-RUN-3, R-RUN-5
     with TestClient(app):
         pass
     assert [o["name"] for o in rows(db.get_engine(), db.organizations)] == ["Only me"]
+
+
+def test_seeded_records_carry_sample_data_attribution(seeded):  # R-AUTH-7, R-SEED-7
+    for table in (db.organizations, db.contacts, db.deals, db.activities):
+        table_rows = rows(seeded, table)
+        assert table_rows
+        for row in table_rows:
+            assert row["created_by_id"] is None
+            assert row["created_by_name"] == "Sample data"
+            assert row["updated_by_id"] is None
+            assert row["updated_by_name"] == "Sample data"
+
+    for sc in rows(seeded, db.stage_changes):
+        assert sc["changed_by_id"] is None
+        assert sc["changed_by_name"] == "Sample data"

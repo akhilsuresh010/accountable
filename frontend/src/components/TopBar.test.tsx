@@ -1,16 +1,21 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { THEME_STORAGE_KEY, ThemeProvider } from '../theme/theme';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as authModule from '../auth/auth';
+import { ThemeProvider } from '../theme/theme';
 import TopBar from './TopBar';
 
 function renderTopBar(initialEntries = ['/pipeline']) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={initialEntries}>
-        <TopBar />
-      </MemoryRouter>
-    </ThemeProvider>,
+    <QueryClientProvider client={qc}>
+      <ThemeProvider>
+        <MemoryRouter initialEntries={initialEntries}>
+          <TopBar />
+        </MemoryRouter>
+      </ThemeProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -18,9 +23,21 @@ describe('TopBar', () => {
   beforeEach(() => {
     localStorage.clear();
     delete document.documentElement.dataset.theme;
+    vi.spyOn(authModule, 'useAuth').mockReturnValue({
+      user: { id: 'u1', email: 'alex@example.com', name: 'Alex Rivera', initials: 'AR' },
+      loading: false,
+      configError: null,
+      testMode: true,
+      signIn: vi.fn(),
+      signOut: vi.fn(),
+    });
   });
 
-  it('shows the five sections, with the current one marked', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the five sections, global search box, and user menu trigger', () => {
     renderTopBar(['/pipeline']);
     const names = screen.getAllByRole('link').map((a) => a.textContent);
     expect(names).toEqual([
@@ -33,23 +50,9 @@ describe('TopBar', () => {
     ]);
     expect(screen.getByRole('link', { name: 'Pipeline' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
-  });
-
-  it('renders the theme toggle button with accessible label and persists across remounts', async () => {
-    const user = userEvent.setup();
-    const { unmount } = renderTopBar(['/']);
-
-    const toggle = screen.getByRole('button', { name: 'Switch to dark mode' });
-    expect(document.documentElement.dataset.theme).toBeUndefined();
-
-    await user.click(toggle);
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-
-    unmount();
-    renderTopBar(['/']);
-    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByRole('combobox', { name: 'Global search' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account menu for Alex Rivera' })).toHaveTextContent(
+      'AR',
+    );
   });
 });

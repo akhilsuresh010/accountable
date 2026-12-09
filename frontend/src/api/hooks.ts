@@ -15,6 +15,7 @@ import type {
   Meta,
   Organization,
   OrganizationIn,
+  SearchResults,
   StageKey,
   TimelineEntry,
 } from './types';
@@ -29,6 +30,14 @@ export const useDeals = () =>
   useQuery({ queryKey: ['deals'], queryFn: () => get<Deal[]>('/deals') });
 export const useDashboard = () =>
   useQuery({ queryKey: ['dashboard'], queryFn: () => get<Dashboard>('/dashboard') });
+export const useSearch = (query: string) => {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: ['search', trimmed],
+    queryFn: () => get<SearchResults>(`/search?q=${encodeURIComponent(trimmed)}`),
+    enabled: trimmed.length > 0,
+  });
+};
 
 export const useOrganization = (id: number) =>
   useQuery({

@@ -85,6 +85,14 @@ export default function OrganizationPage() {
                     <div className="l">Open value</div>
                     <div className="v mono">{money(org.open_value_cents)}</div>
                   </div>
+                  <div className="fact">
+                    <div className="l">Added by</div>
+                    <div className="v">{org.created_by_name}</div>
+                  </div>
+                  <div className="fact">
+                    <div className="l">Last changed by</div>
+                    <div className="v">{org.updated_by_name}</div>
+                  </div>
                 </div>
                 {org.notes ? (
                   <p className="muted" style={{ margin: '14px 0 0', maxWidth: 680 }}>

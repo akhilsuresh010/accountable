@@ -87,7 +87,7 @@ h2 {
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 28px;
   padding: 0 32px;
 }
 .brand {
@@ -151,10 +151,11 @@ h2 {
 .tabs a:focus-visible {
   outline-offset: -6px;
 }
-.theme-toggle {
+.topbar-actions {
   margin-left: auto;
-  width: 34px;
-  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* Page layout */

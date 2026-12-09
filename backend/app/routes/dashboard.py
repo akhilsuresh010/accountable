@@ -4,13 +4,14 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import TypedDict
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import select, true
 
 from .. import rules
+from ..auth import require_user
 from ..queries import ACTIVITY_QUERY, Conn, a, activity_entry, deal_rows, expected_cents, sc, timeline
 
-router = APIRouter(tags=["dashboard"])
+router = APIRouter(tags=["dashboard"], dependencies=[Depends(require_user)])
 
 COMING_UP_DAYS = 14
 

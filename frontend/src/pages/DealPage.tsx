@@ -72,6 +72,14 @@ export default function DealPage() {
                       <CloseDate date={deal.close_date} late={deal.is_late} />
                     </div>
                   </div>
+                  <div className="fact">
+                    <div className="l">Added by</div>
+                    <div className="v">{deal.created_by_name}</div>
+                  </div>
+                  <div className="fact">
+                    <div className="l">Last changed by</div>
+                    <div className="v">{deal.updated_by_name}</div>
+                  </div>
                 </div>
               </div>
               <div className="actions">

@@ -15,6 +15,8 @@ const makeDeal = (overrides: Partial<Deal>): Deal => ({
   position: 1,
   expected_value_cents: 10_000,
   is_late: false,
+  created_by_name: 'Sample data',
+  updated_by_name: 'Sample data',
   ...overrides,
 });
 

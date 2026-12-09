@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { TEST_SESSION_STORAGE_KEY } from '../auth/auth';
 import type {
   Contact,
   Dashboard,
@@ -59,6 +60,8 @@ const ORGS: Organization[] = [
     contact_count: 2,
     open_deal_count: 1,
     open_value_cents: 250000,
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Priya Shah',
   },
   {
     id: 2,
@@ -69,6 +72,8 @@ const ORGS: Organization[] = [
     contact_count: 0,
     open_deal_count: 0,
     open_value_cents: 0,
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
 ];
 
@@ -82,6 +87,8 @@ const CONTACTS: Contact[] = [
     organization_id: 1,
     organization_name: 'Acme Logistics',
     status: 'qualified',
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Sam Lee',
   },
   {
     id: 11,
@@ -92,6 +99,8 @@ const CONTACTS: Contact[] = [
     organization_id: 2,
     organization_name: 'Northstar Bio',
     status: 'lead',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
   {
     id: 12,
@@ -102,6 +111,8 @@ const CONTACTS: Contact[] = [
     organization_id: 1,
     organization_name: 'Acme Logistics',
     status: 'customer',
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
 ];
 
@@ -120,6 +131,8 @@ const DEALS: Deal[] = [
     position: 1,
     expected_value_cents: 125000,
     is_late: false,
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Priya Shah',
   },
   {
     id: 21,
@@ -135,6 +148,8 @@ const DEALS: Deal[] = [
     position: 1,
     expected_value_cents: 100000,
     is_late: false,
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
   },
 ];
 
@@ -155,6 +170,9 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
     task_status: 'upcoming',
     from_stage: null,
     to_stage: null,
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Alex Rivera',
+    author_name: 'Alex Rivera',
   },
   {
     kind: 'activity',
@@ -172,6 +190,9 @@ const TIMELINE_ENTRIES: TimelineEntry[] = [
     task_status: null,
     from_stage: null,
     to_stage: null,
+    created_by_name: 'Sample data',
+    updated_by_name: 'Sample data',
+    author_name: 'Sample data',
   },
 ];
 
@@ -208,6 +229,11 @@ type FetchHandler = (method: string, path: string, body: unknown) => MockRouteRe
 
 function defaultApiHandler(method: string, path: string): { status?: number; body?: unknown } {
   const routes: Record<string, unknown> = {
+    'GET /api/auth/config': {
+      supabase_url: '',
+      supabase_publishable_key: '',
+      test_mode: true,
+    },
     'GET /api/meta': META,
     'GET /api/dashboard': DASHBOARD,
     'GET /api/organizations': ORGS,
@@ -288,6 +314,14 @@ function renderWithAppProviders(ui: ReactNode, initialEntries: string[] = ['/'])
 }
 
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem(
+    TEST_SESSION_STORAGE_KEY,
+    JSON.stringify({
+      access_token: 'test-token',
+      user: { id: 'u1', email: 'alex@example.com', full_name: 'Alex Rivera' },
+    }),
+  );
   if (!globalThis.ResizeObserver) {
     globalThis.ResizeObserver = class ResizeObserver {
       observe() {}
@@ -298,10 +332,20 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
 describe('App routing', () => {
+  it('renders SignIn when signed out', async () => {
+    localStorage.clear();
+    mockFetch();
+    renderWithAppProviders(<App />, ['/pipeline']);
+
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pipeline' })).not.toBeInTheDocument();
+  });
+
   it.each([
     { path: '/', heading: 'Dashboard', activeTab: 'Dashboard' },
     { path: '/pipeline', heading: 'Pipeline', activeTab: 'Pipeline' },
@@ -486,6 +530,10 @@ describe('OrganizationPage', () => {
       'href',
       '/deals/20',
     );
+    expect(screen.getByText('Added by')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by')).toBeInTheDocument();
+    expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+    expect(screen.getByText('Priya Shah', { selector: '.fact .v' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('heading', { name: 'Edit Acme Logistics' })).toBeInTheDocument();
@@ -561,6 +609,9 @@ describe('ContactPage', () => {
     const dealLinks = await screen.findAllByRole('link', { name: 'Fleet rollout' });
     expect(dealLinks[0]).toHaveAttribute('href', '/deals/20');
     expect(screen.getByText('Pricing follow-up call')).toBeInTheDocument();
+    expect(screen.getByText('Added by')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by')).toBeInTheDocument();
+    expect(screen.getByText('Sam Lee')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('heading', { name: 'Edit Priya Shah' })).toBeInTheDocument();
@@ -626,6 +677,8 @@ describe('DealPage', () => {
       '/contacts/10',
     );
     expect(await screen.findByText('Pricing follow-up call')).toBeInTheDocument();
+    expect(screen.getByText('Added by')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByRole('heading', { name: 'Edit Fleet rollout' })).toBeInTheDocument();

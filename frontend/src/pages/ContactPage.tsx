@@ -95,6 +95,14 @@ export default function ContactPage() {
                         {contact.phone || <span className="muted">—</span>}
                       </div>
                     </div>
+                    <div className="fact">
+                      <div className="l">Added by</div>
+                      <div className="v">{contact.created_by_name}</div>
+                    </div>
+                    <div className="fact">
+                      <div className="l">Last changed by</div>
+                      <div className="v">{contact.updated_by_name}</div>
+                    </div>
                   </div>
                 </div>
                 <div className="actions">

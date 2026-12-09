@@ -1,13 +1,14 @@
 """Organization endpoints and delete impact (R-DATA-1, R-DEL-2, R-DEL-3, R-REC-1)."""
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, select, update
 
 from .. import rules
+from ..auth import CurrentUser, User, require_user
 from ..queries import Conn, c, contact_rows, d, deal_rows, o, require_row
 from ..schemas import OrganizationIn
 
-router = APIRouter(prefix="/organizations", tags=["organizations"])
+router = APIRouter(prefix="/organizations", tags=["organizations"], dependencies=[Depends(require_user)])
 
 _open = d.c.stage.in_(rules.OPEN_STAGES)
 LIST_QUERY = select(
@@ -41,9 +42,19 @@ def list_organizations(conn=Conn):
 
 
 @router.post("", status_code=201)
-def create_organization(body: OrganizationIn, conn=Conn):
+def create_organization(body: OrganizationIn, conn=Conn, user: CurrentUser = User):
     t = rules.now()
-    new_id = conn.execute(insert(o).values(**body.model_dump(), created_at=t, updated_at=t)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(o).values(
+            **body.model_dump(),
+            created_at=t,
+            updated_at=t,
+            created_by_id=user.id,
+            created_by_name=user.name,
+            updated_by_id=user.id,
+            updated_by_name=user.name,
+        )
+    ).inserted_primary_key[0]
     return _one(conn, new_id)
 
 
@@ -53,9 +64,18 @@ def get_organization(org_id: int, conn=Conn):
 
 
 @router.put("/{org_id}")
-def update_organization(org_id: int, body: OrganizationIn, conn=Conn):
+def update_organization(org_id: int, body: OrganizationIn, conn=Conn, user: CurrentUser = User):
     require_row(conn, o, org_id, "Organization")
-    conn.execute(update(o).where(o.c.id == org_id).values(**body.model_dump(), updated_at=rules.now()))
+    conn.execute(
+        update(o)
+        .where(o.c.id == org_id)
+        .values(
+            **body.model_dump(),
+            updated_at=rules.now(),
+            updated_by_id=user.id,
+            updated_by_name=user.name,
+        )
+    )
     return _one(conn, org_id)
 
 

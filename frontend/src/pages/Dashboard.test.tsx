@@ -45,6 +45,9 @@ const overdueTask: Task = {
   status: 'overdue',
   from_stage: null,
   to_stage: null,
+  created_by_name: 'Alex Rivera',
+  updated_by_name: 'Alex Rivera',
+  author_name: 'Alex Rivera',
 };
 
 const todayTask: Task = {
@@ -64,6 +67,9 @@ const todayTask: Task = {
   status: 'today',
   from_stage: null,
   to_stage: null,
+  created_by_name: 'Alex Rivera',
+  updated_by_name: 'Alex Rivera',
+  author_name: 'Alex Rivera',
 };
 
 const upcomingTask: Task = {
@@ -83,6 +89,9 @@ const upcomingTask: Task = {
   status: 'upcoming',
   from_stage: null,
   to_stage: null,
+  created_by_name: 'Alex Rivera',
+  updated_by_name: 'Alex Rivera',
+  author_name: 'Alex Rivera',
 };
 
 const recentEntries: TimelineEntry[] = [
@@ -102,6 +111,10 @@ const recentEntries: TimelineEntry[] = [
     task_status: null,
     from_stage: 'proposal',
     to_stage: 'negotiation',
+    created_by_name: 'Alex Rivera',
+    updated_by_name: 'Alex Rivera',
+    changed_by_name: 'Alex Rivera',
+    author_name: 'Alex Rivera',
   },
   {
     kind: 'activity',
@@ -119,6 +132,9 @@ const recentEntries: TimelineEntry[] = [
     task_status: null,
     from_stage: null,
     to_stage: null,
+    created_by_name: 'Sam Lee',
+    updated_by_name: 'Sam Lee',
+    author_name: 'Sam Lee',
   },
 ];
 
@@ -254,6 +270,8 @@ describe('RecentActivityPanel', () => {
     expect(screen.getByText('Discussed Q1 rollout')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Priya Shah' })).toHaveAttribute('href', '/contacts/3');
     expect(screen.getByText('Yesterday 09:15')).toBeInTheDocument();
+    expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+    expect(screen.getByText('Sam Lee')).toBeInTheDocument();
   });
 
   it('renders the empty state when there is no recent activity', () => {

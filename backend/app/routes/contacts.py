@@ -1,13 +1,14 @@
 """Contact endpoints, timeline and delete impact (R-DATA-2, R-DEL-2, R-DEL-4, R-REC-2, R-REC-4)."""
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, or_, select, update
 
 from .. import rules
+from ..auth import CurrentUser, User, require_user
 from ..queries import Conn, a, c, contact_rows, d, o, require, require_row, sc, timeline
 from ..schemas import ContactIn
 
-router = APIRouter(prefix="/contacts", tags=["contacts"])
+router = APIRouter(prefix="/contacts", tags=["contacts"], dependencies=[Depends(require_user)])
 
 
 def _one(conn, contact_id):
@@ -21,10 +22,20 @@ def list_contacts(conn=Conn):
 
 
 @router.post("", status_code=201)
-def create_contact(body: ContactIn, conn=Conn):
+def create_contact(body: ContactIn, conn=Conn, user: CurrentUser = User):
     require(conn, o, body.organization_id, "organization_id", "an organization")
     t = rules.now()
-    new_id = conn.execute(insert(c).values(**body.model_dump(), created_at=t, updated_at=t)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(c).values(
+            **body.model_dump(),
+            created_at=t,
+            updated_at=t,
+            created_by_id=user.id,
+            created_by_name=user.name,
+            updated_by_id=user.id,
+            updated_by_name=user.name,
+        )
+    ).inserted_primary_key[0]
     return _one(conn, new_id)
 
 
@@ -34,10 +45,19 @@ def get_contact(contact_id: int, conn=Conn):
 
 
 @router.put("/{contact_id}")
-def update_contact(contact_id: int, body: ContactIn, conn=Conn):
+def update_contact(contact_id: int, body: ContactIn, conn=Conn, user: CurrentUser = User):
     require_row(conn, c, contact_id, "Contact")
     require(conn, o, body.organization_id, "organization_id", "an organization")
-    conn.execute(update(c).where(c.c.id == contact_id).values(**body.model_dump(), updated_at=rules.now()))
+    conn.execute(
+        update(c)
+        .where(c.c.id == contact_id)
+        .values(
+            **body.model_dump(),
+            updated_at=rules.now(),
+            updated_by_id=user.id,
+            updated_by_name=user.name,
+        )
+    )
     return _one(conn, contact_id)
 
 
